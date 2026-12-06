@@ -54,7 +54,7 @@
     "gulp": "^5.0.1",
     "gulp-autoprefixer": "9.0.0",
     "jest": "^29.7.0",
-    "js-build-tools": "^9.1.0",
+    "js-build-tools": "^10.0.0",
     "jsdom": "^26.1.0",
     "marked": "^16.4.2",
     "playwright": "^1.65.0",
@@ -87,5 +87,10 @@
     "env": [
       "jest"
     ]
+  },
+  "overrides": {
+    "engine.io-client": {
+      "ws": "^8.23.1"
+    }
   }
 }
