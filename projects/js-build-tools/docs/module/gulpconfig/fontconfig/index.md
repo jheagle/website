@@ -7,16 +7,16 @@ description: Configurations for copying the font files.
 
 # FontConfig
 
-<SourceLink href="/source/gulp-config-mjs/#L106" label="gulp.config.mjs:106" />
+<SourceLink href="/projects/js-build-tools/docs/source/gulp-config-mjs/#L106" label="gulp.config.mjs:106" />
 
 Configurations for copying the font files.
 
 **Properties**
 
-- `enabled` ([BooleanSetting](/module/gulpconfig#booleansetting)) — Toggle copy directory of fonts on.
-- `from` ([StringSetting](/module/gulpconfig#stringsetting)) — Path to search for fonts.
-- `to` ([StringSetting](/module/gulpconfig#stringsetting)) — Path to output fonts.
+- `enabled` ([BooleanSetting](/projects/js-build-tools/docs/module/gulpconfig#booleansetting)) — Toggle copy directory of fonts on.
+- `from` ([StringSetting](/projects/js-build-tools/docs/module/gulpconfig#stringsetting)) — Path to search for fonts.
+- `to` ([StringSetting](/projects/js-build-tools/docs/module/gulpconfig#stringsetting)) — Path to output fonts.
 
 **Type**
 
-`Object.<string, `[`Setting`](/module/gulpconfig#setting)`>`
+`Object.<string, `[`Setting`](/projects/js-build-tools/docs/module/gulpconfig#setting)`>`

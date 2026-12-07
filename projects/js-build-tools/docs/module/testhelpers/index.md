@@ -7,7 +7,7 @@ description: Export the setUp helper.
 
 # testHelpers
 
-<SourceLink href="/source/functions/testhelpers-mjs/#L10" label="testHelpers.mjs:10" />
+<SourceLink href="/projects/js-build-tools/docs/source/functions/testhelpers-mjs/#L10" label="testHelpers.mjs:10" />
 
 Export the setUp helper.
 
@@ -20,13 +20,13 @@ Export the setUp helper.
 
 <MemberHeading id="createtempdir" depth="3" name="createTempDir" sig="createTempDir" />
 
-<MemberMeta badges="static" sourceHref="/source/functions/test-helpers/setup-mjs/#L67" sourceLabel="setUp.mjs:67" />
+<MemberMeta badges="static" sourceHref="/projects/js-build-tools/docs/source/functions/test-helpers/setup-mjs/#L67" sourceLabel="setUp.mjs:67" />
 
 Ensure that the del has completed, recursively attempt to delete and recreate
 
 **Parameters**
 
-- `exists` (boolean, optional, default: true)
+- `exists` (boolean, optional, default: `true`)
 
 **Returns**
 
@@ -34,7 +34,7 @@ Ensure that the del has completed, recursively attempt to delete and recreate
 
 <MemberHeading id="beforeeach" depth="3" name="beforeEach" sig="beforeEach" />
 
-<MemberMeta badges="static" sourceHref="/source/functions/test-helpers/setup-mjs/#L73" sourceLabel="setUp.mjs:73" />
+<MemberMeta badges="static" sourceHref="/projects/js-build-tools/docs/source/functions/test-helpers/setup-mjs/#L73" sourceLabel="setUp.mjs:73" />
 
 In the Jest.beforeEach function call this one to set up the temp directory.
 
@@ -44,7 +44,7 @@ In the Jest.beforeEach function call this one to set up the temp directory.
 
 <MemberHeading id="aftereach" depth="3" name="afterEach" sig="afterEach" />
 
-<MemberMeta badges="static" sourceHref="/source/functions/test-helpers/setup-mjs/#L79" sourceLabel="setUp.mjs:79" />
+<MemberMeta badges="static" sourceHref="/projects/js-build-tools/docs/source/functions/test-helpers/setup-mjs/#L79" sourceLabel="setUp.mjs:79" />
 
 In the Jest.afterEach function call this one to clean up and remove the temp directory.
 
@@ -54,7 +54,7 @@ In the Jest.afterEach function call this one to clean up and remove the temp dir
 
 <MemberHeading id="countmatches" depth="3" name="countMatches" sig="countMatches" />
 
-<MemberMeta badges="static" sourceHref="/source/functions/test-helpers/setup-mjs/#L85" sourceLabel="setUp.mjs:85" />
+<MemberMeta badges="static" sourceHref="/projects/js-build-tools/docs/source/functions/test-helpers/setup-mjs/#L85" sourceLabel="setUp.mjs:85" />
 
 Return number of occurrences of substring in another string.
 
@@ -64,7 +64,7 @@ Return number of occurrences of substring in another string.
 
 <MemberHeading id="fileexists" depth="3" name="fileExists" sig="fileExists" />
 
-<MemberMeta badges="static" sourceHref="/source/functions/test-helpers/setup-mjs/#L91" sourceLabel="setUp.mjs:91" />
+<MemberMeta badges="static" sourceHref="/projects/js-build-tools/docs/source/functions/test-helpers/setup-mjs/#L91" sourceLabel="setUp.mjs:91" />
 
 Returns true if the given file or directory exists, otherwise false.
 
@@ -74,7 +74,7 @@ Returns true if the given file or directory exists, otherwise false.
 
 <MemberHeading id="logobject" depth="3" name="logObject" sig="logObject" />
 
-<MemberMeta badges="static" sourceHref="/source/functions/test-helpers/setup-mjs/#L97" sourceLabel="setUp.mjs:97" />
+<MemberMeta badges="static" sourceHref="/projects/js-build-tools/docs/source/functions/test-helpers/setup-mjs/#L97" sourceLabel="setUp.mjs:97" />
 
 Console log objects in a readable format, returns the given object.
 
@@ -84,7 +84,7 @@ Console log objects in a readable format, returns the given object.
 
 <MemberHeading id="removedirectory" depth="3" name="removeDirectory" sig="removeDirectory" />
 
-<MemberMeta badges="static" sourceHref="/source/functions/test-helpers/setup-mjs/#L103" sourceLabel="setUp.mjs:103" />
+<MemberMeta badges="static" sourceHref="/projects/js-build-tools/docs/source/functions/test-helpers/setup-mjs/#L103" sourceLabel="setUp.mjs:103" />
 
 Delete a directory and subcontents.
 
@@ -96,7 +96,7 @@ Delete a directory and subcontents.
 
 <MemberHeading id="setdefaults" depth="3" name="setDefaults" sig="setDefaults" />
 
-<MemberMeta badges="static" sourceHref="/source/functions/test-helpers/setup-mjs/#L13" sourceLabel="setUp.mjs:13" />
+<MemberMeta badges="static" sourceHref="/projects/js-build-tools/docs/source/functions/test-helpers/setup-mjs/#L13" sourceLabel="setUp.mjs:13" />
 
 Update the gulp configurations with the test data. Set the test directory where temp files will be created for testing.
 

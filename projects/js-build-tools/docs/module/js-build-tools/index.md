@@ -7,7 +7,7 @@ description: Import these functions to your own project to customize your build 
 
 # js-build-tools
 
-<SourceLink href="/source/gulpfile-base-mjs/#L6" label="gulpfile.base.mjs:6" />
+<SourceLink href="/projects/js-build-tools/docs/source/gulpfile-base-mjs/#L6" label="gulpfile.base.mjs:6" />
 
 Import these functions to your own project to customize your build pipeline.
 
@@ -19,7 +19,7 @@ Import these functions to your own project to customize your build pipeline.
 
 <MemberHeading id="build" depth="3" name="build" sig="build" />
 
-<MemberMeta badges="static" sourceHref="/source/functions/build-mjs/#L24" sourceLabel="build.mjs:24" />
+<MemberMeta badges="static" sourceHref="/projects/js-build-tools/docs/source/functions/build-mjs/#L24" sourceLabel="build.mjs:24" />
 
 Runs several processes to build and validate the project. Cleans and lints the source, distributes and minifies, bundles and minifies, creates the readme, then runs the tests.
 
@@ -29,7 +29,7 @@ Runs several processes to build and validate the project. Cleans and lints the s
 
 <MemberHeading id="bundle" depth="3" name="bundle" sig="bundle" />
 
-<MemberMeta badges="static" sourceHref="/source/functions/bundle-mjs/#L296" sourceLabel="bundle.mjs:296" />
+<MemberMeta badges="static" sourceHref="/projects/js-build-tools/docs/source/functions/bundle-mjs/#L296" sourceLabel="bundle.mjs:296" />
 
 Starting at each bundle's own entry point (dist.main for the primary bundle, or its own override from browser.bundles), bundle all the reachable files into a single file per bundle and store them in the specified output directory. A project with no browser.bundles entries gets exactly the one bundle it always did; each additional entry produces its own separate bundle (for example, a render-only variant built from a different entry point than the full bundle).
 
@@ -45,7 +45,7 @@ Node built-ins: `path` and `process` get browser stand-ins, any other built-in r
 
 <MemberHeading id="bundleminify" depth="3" name="bundleMinify" sig="bundleMinify" />
 
-<MemberMeta badges="static" sourceHref="/source/functions/bundleminify-mjs/#L13" sourceLabel="bundleMinify.mjs:13" />
+<MemberMeta badges="static" sourceHref="/projects/js-build-tools/docs/source/functions/bundleminify-mjs/#L13" sourceLabel="bundleMinify.mjs:13" />
 
 Creates the minified file for every bundle (the primary bundle, plus any additional ones from browser.bundles). The minify step itself never varies per bundle, so this is one shared src()/dest() pipeline (inside minifyFor) fed every bundle's filename at once, rather than one pipeline per bundle - gulp's src() accepts an array of paths natively.
 
@@ -55,7 +55,7 @@ Creates the minified file for every bundle (the primary bundle, plus any additio
 
 <MemberHeading id="compilereadme" depth="3" name="compileReadme" sig="compileReadme" />
 
-<MemberMeta badges="static" sourceHref="/source/functions/compilereadme-mjs/#L28" sourceLabel="compileReadme.mjs:28" />
+<MemberMeta badges="static" sourceHref="/projects/js-build-tools/docs/source/functions/compilereadme-mjs/#L28" sourceLabel="compileReadme.mjs:28" />
 
 Generate the README.md file based off of the template, then append the generated documentation. Does nothing when readme.enabled is off (the default), so a project can keep a hand-written readme (or none). Also does nothing, with a warning, when no file matches readme.from or readme.fromEsm (a TypeScript project's src has no .js files, say): writing the template and then failing to document anything would leave a broken readme behind.
 
@@ -69,7 +69,7 @@ Generate the README.md file based off of the template, then append the generated
 
 <MemberHeading id="copyfiles" depth="3" name="copyFiles" sig="copyFiles" />
 
-<MemberMeta badges="static" sourceHref="/source/functions/copyfiles-mjs/#L22" sourceLabel="copyFiles.mjs:22" />
+<MemberMeta badges="static" sourceHref="/projects/js-build-tools/docs/source/functions/copyfiles-mjs/#L22" sourceLabel="copyFiles.mjs:22" />
 
 Copy files from one place to another - any number of { from, to, base? } entries, configured via copyFiles. A project with no copyFiles entries gets a task that does nothing. Meant to be run explicitly (its own script, e.g. `gulp copyFiles`), not folded into the default build - a bundle (or any other file this copies) is often the live, publicly-reachable version of something, so publishing it elsewhere should be a deliberate step, not a side effect of every routine local build.
 
@@ -83,7 +83,7 @@ Each entry runs as its own independent copyFor(), awaited via Promise.all rather
 
 <MemberHeading id="copyfonts" depth="3" name="copyFonts" sig="copyFonts" />
 
-<MemberMeta badges="static" sourceHref="/source/functions/copyfonts-mjs/#L9" sourceLabel="copyFonts.mjs:9" />
+<MemberMeta badges="static" sourceHref="/projects/js-build-tools/docs/source/functions/copyfonts-mjs/#L9" sourceLabel="copyFonts.mjs:9" />
 
 Move the font files into the browser directory.
 
@@ -93,13 +93,13 @@ Move the font files into the browser directory.
 
 <MemberHeading id="defaultcmd" depth="3" name="defaultCmd" sig="defaultCmd" />
 
-<MemberMeta badges="static" sourceHref="/source/functions/default-mjs/#L12" sourceLabel="default.mjs:12" />
+<MemberMeta badges="static" sourceHref="/projects/js-build-tools/docs/source/functions/default-mjs/#L12" sourceLabel="default.mjs:12" />
 
 Recommended as the default task, runs the simple dist and bundle tasks.
 
 **Parameters**
 
-- `done` (function, optional, default: null)
+- `done` (function, optional, default: `null`)
 
 **Returns**
 
@@ -107,7 +107,7 @@ Recommended as the default task, runs the simple dist and bundle tasks.
 
 <MemberHeading id="dist" depth="3" name="dist" sig="dist" />
 
-<MemberMeta badges="static" sourceHref="/source/functions/dist-mjs/#L8" sourceLabel="dist.mjs:8" />
+<MemberMeta badges="static" sourceHref="/projects/js-build-tools/docs/source/functions/dist-mjs/#L8" sourceLabel="dist.mjs:8" />
 
 Simplified distribution tasks which will use arguments from distFor.
 
@@ -117,7 +117,7 @@ Simplified distribution tasks which will use arguments from distFor.
 
 <MemberHeading id="distminify" depth="3" name="distMinify" sig="distMinify" />
 
-<MemberMeta badges="static" sourceHref="/source/functions/distminify-mjs/#L9" sourceLabel="distMinify.mjs:9" />
+<MemberMeta badges="static" sourceHref="/projects/js-build-tools/docs/source/functions/distminify-mjs/#L9" sourceLabel="distMinify.mjs:9" />
 
 Creates minified versions of the dist files.
 
@@ -127,9 +127,9 @@ Creates minified versions of the dist files.
 
 <MemberHeading id="docs" depth="3" name="docs" sig="docs" />
 
-<MemberMeta badges="static" sourceHref="/source/functions/docs-mjs/#L13" sourceLabel="docs.mjs:13" />
+<MemberMeta badges="static" sourceHref="/projects/js-build-tools/docs/source/functions/docs-mjs/#L13" sourceLabel="docs.mjs:13" />
 
-Generate the HTML documentation with whichever engine docs.method (or its typescript.enabled-based default) resolves to - see [module:partials.resolveDocsMethod](/module/partials#resolvedocsmethod). The standalone counterpart to build's own internal branching, for running `gulp docs` directly instead of as part of a full build.
+Generate the HTML documentation with whichever engine docs.method (or its typescript.enabled-based default) resolves to - see [module:partials.resolveDocsMethod](/projects/js-build-tools/docs/module/partials#resolvedocsmethod). The standalone counterpart to build's own internal branching, for running `gulp docs` directly instead of as part of a full build.
 
 **Parameters**
 
@@ -141,7 +141,7 @@ Generate the HTML documentation with whichever engine docs.method (or its typesc
 
 <MemberHeading id="images" depth="3" name="images" sig="images" />
 
-<MemberMeta badges="static" sourceHref="/source/functions/images-mjs/#L8" sourceLabel="images.mjs:8" />
+<MemberMeta badges="static" sourceHref="/projects/js-build-tools/docs/source/functions/images-mjs/#L8" sourceLabel="images.mjs:8" />
 
 Move and optimize the images into the browser folder using configured settings.
 
@@ -151,9 +151,9 @@ Move and optimize the images into the browser folder using configured settings.
 
 <MemberHeading id="jsdocdocs" depth="3" name="jsdocDocs" sig="jsdocDocs" />
 
-<MemberMeta badges="static" sourceHref="/source/functions/jsdocdocs-mjs/#L10" sourceLabel="jsdocDocs.mjs:10" />
+<MemberMeta badges="static" sourceHref="/projects/js-build-tools/docs/source/functions/jsdocdocs-mjs/#L10" sourceLabel="jsdocDocs.mjs:10" />
 
-Generate the HTML documentation of a plain-JavaScript project from its source, with a modern jsdoc theme instead of jsdoc's own classic default. Turn it on with docs.enabled and docs.method: 'jsdoc' (the default when typescript.enabled is off), see [module:partials.jsdocDocsFor](/module/partials#jsdocdocsfor).
+Generate the HTML documentation of a plain-JavaScript project from its source, with a modern jsdoc theme instead of jsdoc's own classic default. Turn it on with docs.enabled and docs.method: 'jsdoc' (the default when typescript.enabled is off), see [module:partials.jsdocDocsFor](/projects/js-build-tools/docs/module/partials#jsdocdocsfor).
 
 **Returns**
 
@@ -161,7 +161,7 @@ Generate the HTML documentation of a plain-JavaScript project from its source, w
 
 <MemberHeading id="lint" depth="3" name="lint" sig="lint" />
 
-<MemberMeta badges="static" sourceHref="/source/functions/lint-mjs/#L9" sourceLabel="lint.mjs:9" />
+<MemberMeta badges="static" sourceHref="/projects/js-build-tools/docs/source/functions/lint-mjs/#L9" sourceLabel="lint.mjs:9" />
 
 The standalone lint command (`gulp lint`, or `npm run lint`): the same linting and fixing as sourceLint, but it fails (exits non-zero) when any errors remain that neostandard could not fix automatically.
 
@@ -171,7 +171,7 @@ The standalone lint command (`gulp lint`, or `npm run lint`): the same linting a
 
 <MemberHeading id="partials" depth="3" name="partials" sig="partials" />
 
-<MemberMeta sourceHref="/source/functions/partials-mjs/#L10" sourceLabel="partials.mjs:10" />
+<MemberMeta sourceHref="/projects/js-build-tools/docs/source/functions/partials-mjs/#L10" sourceLabel="partials.mjs:10" />
 
 Micro-functions used as components for the main gulp functions.
 
@@ -180,7 +180,7 @@ Micro-functions used as components for the main gulp functions.
 
 <MemberHeading id="sourcelint" depth="3" name="sourceLint" sig="sourceLint" />
 
-<MemberMeta badges="static" sourceHref="/source/functions/sourcelint-mjs/#L14" sourceLabel="sourceLint.mjs:14" />
+<MemberMeta badges="static" sourceHref="/projects/js-build-tools/docs/source/functions/sourcelint-mjs/#L14" sourceLabel="sourceLint.mjs:14" />
 
 Applies neostandard linting (js-build-tools' chosen style) to the real, hand-written source - not the compiled dist/browser output, which is generated and so was never going to pass a hand-authored-code style check (every compiler/bundler emits its own boilerplate - import aliasing, interop headers - that only looks like a style violation). Includes test files: there is no reason to hold tests to a lower style bar than the rest of the source. Folders outside srcPath (for example scripts) are linted too when listed in lint.include. When typescript.enabled, the real TypeScript source is linted too, with type-aware rules. Runs as part of `build`, where remaining errors are reported but never fail it.
 
@@ -190,7 +190,7 @@ Applies neostandard linting (js-build-tools' chosen style) to the real, hand-wri
 
 <MemberHeading id="testfull" depth="3" name="testFull" sig="testFull" />
 
-<MemberMeta badges="static" sourceHref="/source/functions/testfull-mjs/#L10" sourceLabel="testFull.mjs:10" />
+<MemberMeta badges="static" sourceHref="/projects/js-build-tools/docs/source/functions/testfull-mjs/#L10" sourceLabel="testFull.mjs:10" />
 
 Run all tests with jest. Configure where tests are located by using 'testPath'.
 
@@ -200,7 +200,7 @@ Run all tests with jest. Configure where tests are located by using 'testPath'.
 
 <MemberHeading id="testhelpers" depth="3" name="testHelpers" sig="testHelpers" />
 
-<MemberMeta sourceHref="/source/functions/testhelpers-mjs/#L10" sourceLabel="testHelpers.mjs:10" />
+<MemberMeta sourceHref="/projects/js-build-tools/docs/source/functions/testhelpers-mjs/#L10" sourceLabel="testHelpers.mjs:10" />
 
 Export the setUp helper.
 
@@ -209,7 +209,7 @@ Export the setUp helper.
 
 <MemberHeading id="testquick" depth="3" name="testQuick" sig="testQuick" />
 
-<MemberMeta badges="static" sourceHref="/source/functions/testquick-mjs/#L10" sourceLabel="testQuick.mjs:10" />
+<MemberMeta badges="static" sourceHref="/projects/js-build-tools/docs/source/functions/testquick-mjs/#L10" sourceLabel="testQuick.mjs:10" />
 
 Run the Jest tests for files which have been modified (based on git status). Configure where tests are located by using 'testPath'.
 
@@ -219,9 +219,9 @@ Run the Jest tests for files which have been modified (based on git status). Con
 
 <MemberHeading id="typedocs" depth="3" name="typeDocs" sig="typeDocs" />
 
-<MemberMeta badges="static" sourceHref="/source/functions/typedocs-mjs/#L9" sourceLabel="typeDocs.mjs:9" />
+<MemberMeta badges="static" sourceHref="/projects/js-build-tools/docs/source/functions/typedocs-mjs/#L9" sourceLabel="typeDocs.mjs:9" />
 
-Generate the HTML documentation of a TypeScript project from its source, with the modules mirroring the source folders. Turn it on with docs.enabled, see [module:partials.typeDocsFor](/module/partials#typedocsfor).
+Generate the HTML documentation of a TypeScript project from its source, with the modules mirroring the source folders. Turn it on with docs.enabled, see [module:partials.typeDocsFor](/projects/js-build-tools/docs/module/partials#typedocsfor).
 
 **Returns**
 
@@ -229,7 +229,7 @@ Generate the HTML documentation of a TypeScript project from its source, with th
 
 <MemberHeading id="typescript" depth="3" name="typeScript" sig="typeScript" />
 
-<MemberMeta badges="static" sourceHref="/source/functions/typescript-mjs/#L8" sourceLabel="typeScript.mjs:8" />
+<MemberMeta badges="static" sourceHref="/projects/js-build-tools/docs/source/functions/typescript-mjs/#L8" sourceLabel="typeScript.mjs:8" />
 
 Simplified typescript task using tsFor.
 
@@ -239,7 +239,7 @@ Simplified typescript task using tsFor.
 
 <MemberHeading id="watchfull" depth="3" name="watchFull" sig="watchFull" />
 
-<MemberMeta badges="static" sourceHref="/source/functions/watchfull-mjs/#L8" sourceLabel="watchFull.mjs:8" />
+<MemberMeta badges="static" sourceHref="/projects/js-build-tools/docs/source/functions/watchfull-mjs/#L8" sourceLabel="watchFull.mjs:8" />
 
 Watch for changes and run the distribution for the changed files, then bundle and test the changed files.
 
@@ -249,7 +249,7 @@ Watch for changes and run the distribution for the changed files, then bundle an
 
 <MemberHeading id="watchtest" depth="3" name="watchTest" sig="watchTest" />
 
-<MemberMeta badges="static" sourceHref="/source/functions/watchtest-mjs/#L10" sourceLabel="watchTest.mjs:10" />
+<MemberMeta badges="static" sourceHref="/projects/js-build-tools/docs/source/functions/watchtest-mjs/#L10" sourceLabel="watchTest.mjs:10" />
 
 Watch for changes and run the tests.
 
@@ -259,7 +259,7 @@ Watch for changes and run the tests.
 
 <MemberHeading id="gulpconfig" depth="3" name="gulpConfig" sig="gulpConfig" />
 
-<MemberMeta sourceHref="/source/gulp-config-mjs/#L9" sourceLabel="gulp.config.mjs:9" />
+<MemberMeta sourceHref="/projects/js-build-tools/docs/source/gulp-config-mjs/#L9" sourceLabel="gulp.config.mjs:9" />
 
 Modify these configurations to match your project specifications.
 
