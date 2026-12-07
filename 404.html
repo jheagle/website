@@ -74,6 +74,11 @@
     fetch(target, { method: 'HEAD' }).then(response => go(response.ok ? target : project), () => go(project))
   })()
 </script>
+<script>
+  // Count a missing page as /404 + the path asked for, so GoatCounter shows 404s apart from real pages (they were counted
+  // under the missing path itself, titled "Page not found", and looked like visits to pages that exist)
+  window.goatcounter = { path: path => `/404${path}` }
+</script>
 <script data-goatcounter="https://joshuaheagle.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </body>
 </html>
