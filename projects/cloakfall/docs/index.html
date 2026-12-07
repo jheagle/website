@@ -53,12 +53,20 @@ image's non-root <code>node</code> user on port 3002 (it writes nothing to disk,
 <h2 id="releasing-to-joshuaheaglecom" class="tsd-anchor-link">Releasing to <a href="http://joshuaheagle.com">joshuaheagle.com</a><a href="#releasing-to-joshuaheaglecom" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-anchor"></use></svg></a></h2>
 <p>A release has two halves that go live separately: the game page on the website (GitHub Pages) and the lobby server on
 the VPS. Do both, or online games run one version's page against another version's server.</p>
-<p>After <code>npx release-it --no-increment</code> on <code>main</code>:</p>
+<p>Release with <code>npm run release -- --no-increment</code> on <code>main</code> (not <code>npx release-it</code>): the script hands release-it a GitHub
+token from <code>gh auth token</code>, so it creates the GitHub Release itself instead of opening a browser URL. The Release's notes
+(what the game's &quot;What's new&quot; link shows) come from <code>scripts/release-notes.js</code>: the merged PRs since the last tag that
+players can see, plus one line counting dependency, tooling and docs updates. To write them by hand instead, add
+<code>release-notes/&lt;version&gt;.md</code> before releasing. Preview: <code>node scripts/release-notes.js v&lt;last&gt; &lt;new&gt;</code>.</p>
+<p>After the release:</p>
 <ol>
 <li><strong>Website copy.</strong> The website checkout must sit next to this repo (<code>../joshuaheagle.local</code>). <code>npm run build</code> doesn't
 copy, so:<pre><code><span class="hl-0">npm</span><span class="hl-1"> </span><span class="hl-0">run</span><span class="hl-1"> </span><span class="hl-0">build</span><span class="hl-1"> &amp;&amp; </span><span class="hl-0">npx</span><span class="hl-1"> </span><span class="hl-0">gulp</span><span class="hl-1"> </span><span class="hl-0">copyFiles</span><span class="hl-1"> &amp;&amp; </span><span class="hl-0">npm</span><span class="hl-1"> </span><span class="hl-0">run</span><span class="hl-1"> </span><span class="hl-0">docs</span><br/><span class="hl-0">cd</span><span class="hl-1"> ../</span><span class="hl-0">joshuaheagle</span><span class="hl-1">.</span><span class="hl-0">local</span><span class="hl-1"> &amp;&amp; </span><span class="hl-0">npm</span><span class="hl-1"> </span><span class="hl-0">run</span><span class="hl-1"> </span><span class="hl-2">build</span><span class="hl-1">:</span><span class="hl-0">fingerprint</span><span class="hl-1"> &amp;&amp; </span><span class="hl-0">npm</span><span class="hl-1"> </span><span class="hl-0">test</span>
 </code><button>Copy</button></pre>
 
+<code>copyFiles</code> also copies this repo's <code>status.html</code>, which has no lobby tag: put the <code>cloakfall-lobby</code> meta tag
+(above) back in the site's <code>projects/cloakfall/status.html</code>, or the status page always says the server is down
+(CLOA-37). The website's <code>npm test</code> fails until it's there.
 Open a website PR with <code>projects/cloakfall/</code> (bundle, CSS, <code>play.html</code> fingerprints, docs). Once it's merged, check
 <code>play.html</code> loads the new <code>cloakfall.js?v=...</code> and the bundle's <code>exports.version</code> is the new version.</li>
 <li><strong>Lobby server</strong> (<code>cloakfall.joshuaheagle.com</code>: a VPS running this repo's <code>Dockerfile</code> behind a reverse proxy). On
@@ -114,6 +122,10 @@ contain a player's name or anything typed, and each one counts every time it hap
 <td>an online room created or joined</td>
 </tr>
 <tr>
+<td><code>cloakfall-online-resume</code></td>
+<td>a reloaded page took its seat back (CLOA-16)</td>
+</tr>
+<tr>
 <td><code>cloakfall-hint-checkbox-on</code> / <code>-off</code></td>
 <td>the hint checkbox switched (local games)</td>
 </tr>
@@ -130,7 +142,9 @@ contain a player's name or anything typed, and each one counts every time it hap
 <h3 id="the-lobbys-usage-log" class="tsd-anchor-link">The lobby's usage log<a href="#the-lobbys-usage-log" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <p>The lobby server writes one JSON line per online event to its output (<code>server/usage.ts</code>), next to its start-up line:
 rooms created and joined, games started (humans, robots, hints, whether it was a restart), finished (minutes, turns)
-or stopped early (restart, back to the lobby, the host leaving, idle), players leaving, and rooms closing. Never a
+or stopped early (restart, back to the lobby, the host leaving, idle), players leaving, and rooms closing. A player whose
+connection drops keeps their seat for 10 minutes (<code>seatGraceMs</code>) to reconnect; they count as leaving only when they
+leave on purpose or that time runs out. Never a
 name, a room code or a network address. In Docker they're in the container's log, e.g.
 <code>docker logs &lt;container&gt; | grep '&quot;usage&quot;'</code>; a recreated container starts a new log. <code>GET /status</code> also has <code>totals</code>
 since the server started (rooms created, games started / finished / stopped, players who left mid-game).</p>

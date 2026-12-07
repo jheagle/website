@@ -14502,7 +14502,7 @@ var cloakfall = (() => {
           return null;
         }
         if (attacker.own) {
-          return `Your turn, ${attacker.name}`;
+          return players.filter((player) => player.target).length > 1 ? `Your turn, ${attacker.name}: choose a target` : `Your turn, ${attacker.name}`;
         }
         return players.some((player) => player.own) ? `Waiting for ${attacker.name} to fire` : `${attacker.name} is firing`;
       };
@@ -16355,7 +16355,8 @@ var cloakfall = (() => {
           robotsMin: 1,
           robotsMax: 8,
           totalMax: 9,
-          firstShown: true
+          firstShown: true,
+          fixedHints: "optional"
         },
         "preset-multi": {
           mode: "multi",
@@ -16367,7 +16368,8 @@ var cloakfall = (() => {
           robotsMin: 0,
           robotsMax: 4,
           totalMax: 6,
-          firstShown: false
+          firstShown: false,
+          fixedHints: null
         },
         "preset-robots": {
           mode: "robots",
@@ -16379,7 +16381,8 @@ var cloakfall = (() => {
           robotsMin: 2,
           robotsMax: 12,
           totalMax: 12,
-          firstShown: true
+          firstShown: true,
+          fixedHints: "off"
         }
       };
       var presetForMode = (mode) => Object.values(exports.gamePresets).find((preset) => preset.mode === mode);
@@ -16445,6 +16448,11 @@ var cloakfall = (() => {
         (0, exports.update)(treeloom_1.default.getChildrenByClass("first-group", form)[0], {
           style: {
             display: preset.firstShown ? "" : "none"
+          }
+        });
+        (0, exports.update)(treeloom_1.default.getChildrenByClass("hints-group", form)[0], {
+          style: {
+            display: preset.fixedHints === null ? "" : "none"
           }
         });
         (0, exports.show)(presets, false);
@@ -17051,7 +17059,7 @@ var cloakfall = (() => {
         let pairs = qs.split("&");
         for (let i = 0, l = pairs.length; i < l; i++) {
           let pair = pairs[i].split("=");
-          qry[decodeURIComponent(pair[0])] = decodeURIComponent(pair[1]);
+          qry[decodeURIComponent(pair[0])] = decodeURIComponent(pair.slice(1).join("="));
         }
         return qry;
       }
@@ -20984,10 +20992,11 @@ var cloakfall = (() => {
     "dist/network/lobbySocket.js"(exports) {
       "use strict";
       init_process();
+      require_es_json_stringify();
       Object.defineProperty(exports, "__esModule", {
         value: true
       });
-      exports.sendGameAction = exports.onBackToLobby = exports.hostGameAction = exports.offGameUpdate = exports.onGameUpdate = exports.startGame = exports.getSocketId = exports.onRoomClosed = exports.onRoomUpdate = exports.joinRoom = exports.peekRoom = exports.createRoom = exports.disconnectLobbySocket = exports.setLobbyTimeout = exports.UNREACHABLE_ERROR = exports.connectLobbySocket = exports.lobbyUrl = exports.configuredLobbyUrl = exports.LOBBY_META_NAME = exports.LOBBY_PORT = void 0;
+      exports.sendGameAction = exports.onBackToLobby = exports.hostGameAction = exports.offGameUpdate = exports.onGameUpdate = exports.startGame = exports.onRoomClosed = exports.onRoomUpdate = exports.joinRoom = exports.peekRoom = exports.createRoom = exports.onSeatTaken = exports.resumeSeat = exports.disconnectLobbySocket = exports.setLobbyTimeout = exports.UNREACHABLE_ERROR = exports.connectLobbySocket = exports.onReconnect = exports.getSeatId = exports.storedSeat = exports.SEAT_STORAGE_KEY = exports.lobbyUrl = exports.configuredLobbyUrl = exports.LOBBY_META_NAME = exports.LOBBY_PORT = void 0;
       var socket_io_client_1 = require_cjs5();
       exports.LOBBY_PORT = 3002;
       exports.LOBBY_META_NAME = "cloakfall-lobby";
@@ -21007,9 +21016,59 @@ var cloakfall = (() => {
       };
       exports.lobbyUrl = lobbyUrl;
       var socket = null;
+      var seat = null;
+      exports.SEAT_STORAGE_KEY = "cloakfall-seat";
+      var storage = () => {
+        try {
+          return globalThis.sessionStorage ?? null;
+        } catch {
+          return null;
+        }
+      };
+      var storedSeat = (roomCode) => {
+        try {
+          const kept = JSON.parse(storage()?.getItem(exports.SEAT_STORAGE_KEY) ?? "null");
+          return kept && kept.roomCode === roomCode && typeof kept.seat?.token === "string" ? kept : null;
+        } catch {
+          return null;
+        }
+      };
+      exports.storedSeat = storedSeat;
+      var keepSeat = (roomCode, pass) => {
+        seat = pass;
+        try {
+          if (roomCode && pass) {
+            storage()?.setItem(exports.SEAT_STORAGE_KEY, JSON.stringify({
+              roomCode,
+              seat: pass
+            }));
+          } else {
+            storage()?.removeItem(exports.SEAT_STORAGE_KEY);
+          }
+        } catch {
+        }
+      };
+      var getSeatId = () => seat?.id;
+      exports.getSeatId = getSeatId;
+      var afterReconnect = () => {
+      };
+      var onReconnect = (callback) => {
+        afterReconnect = callback;
+      };
+      exports.onReconnect = onReconnect;
+      var watchReconnects = (connection) => {
+        let connectedBefore = false;
+        connection.on("connect", () => {
+          if (connectedBefore && seat) {
+            void (0, exports.resumeSeat)(seat.token).then((answer) => afterReconnect(answer));
+          }
+          connectedBefore = true;
+        });
+      };
       var connectLobbySocket = (url = (0, exports.lobbyUrl)()) => {
         if (!socket) {
           socket = (0, socket_io_client_1.io)(url);
+          watchReconnects(socket);
         }
         return socket;
       };
@@ -21026,23 +21085,57 @@ var cloakfall = (() => {
         } : answer));
       });
       var disconnectLobbySocket = () => {
+        if (seat && socket?.connected) {
+          socket.emit("leaveRoom", {});
+        }
+        keepSeat(null, null);
         socket?.close();
         socket = null;
       };
       exports.disconnectLobbySocket = disconnectLobbySocket;
-      var createRoom = (name, roomName) => request("createRoom", {
+      var seated = (answer) => {
+        if ("error" in answer) {
+          return answer;
+        }
+        const {
+          seat: pass,
+          ...state
+        } = answer;
+        if (pass) {
+          keepSeat(state.roomCode, pass);
+        }
+        return state;
+      };
+      var resumeSeat = async (token) => {
+        const answer = await request("resumeSeat", {
+          token
+        });
+        if ("error" in answer && answer.error !== exports.UNREACHABLE_ERROR) {
+          keepSeat(null, null);
+        }
+        return seated(answer);
+      };
+      exports.resumeSeat = resumeSeat;
+      var onSeatTaken = (callback) => {
+        (0, exports.connectLobbySocket)().off("seatTaken").on("seatTaken", () => {
+          keepSeat(null, null);
+          callback();
+        });
+      };
+      exports.onSeatTaken = onSeatTaken;
+      var createRoom = async (name, roomName) => seated(await request("createRoom", {
         name,
         roomName
-      });
+      }));
       exports.createRoom = createRoom;
       var peekRoom = (roomCode) => request("peekRoom", {
         roomCode
       });
       exports.peekRoom = peekRoom;
-      var joinRoom = (roomCode, name) => request("joinRoom", {
+      var joinRoom = async (roomCode, name) => seated(await request("joinRoom", {
         roomCode,
         name
-      });
+      }));
       exports.joinRoom = joinRoom;
       var onRoomUpdate = (callback) => {
         (0, exports.connectLobbySocket)().off("roomUpdate").on("roomUpdate", callback);
@@ -21052,8 +21145,6 @@ var cloakfall = (() => {
         (0, exports.connectLobbySocket)().off("roomClosed").on("roomClosed", callback);
       };
       exports.onRoomClosed = onRoomClosed;
-      var getSocketId = () => (0, exports.connectLobbySocket)().id;
-      exports.getSocketId = getSocketId;
       var startGame = (hints, robots = 0) => request("startGame", {
         hints,
         robots
@@ -21320,7 +21411,7 @@ var cloakfall = (() => {
         value: true
       });
       exports.releaseNotesUrl = exports.RELEASES_URL = exports.version = void 0;
-      exports.version = "2.4.1";
+      exports.version = "3.0.0";
       exports.RELEASES_URL = "https://github.com/jheagle/cloakfall/releases";
       var releaseNotesUrl = (forVersion = exports.version) => `${exports.RELEASES_URL}/tag/v${forVersion}`;
       exports.releaseNotesUrl = releaseNotesUrl;
@@ -21888,7 +21979,7 @@ var cloakfall = (() => {
               }, {
                 nodeName: "div",
                 attributes: {
-                  className: "form-group"
+                  className: "form-group hints-group"
                 },
                 children: [{
                   nodeName: "label",
@@ -22233,7 +22324,7 @@ var cloakfall = (() => {
       }];
       exports.GAME_ACTIONS_QUERY = "cloakfall:game-actions";
       exports.GAME_ACTION_EVENT = "cloakfall:game-action";
-      var createControlPanel = (main) => {
+      var createControlPanel = (main, onHelp) => {
         const doc = main.ownerDocument;
         const button = doc.createElement("button");
         button.type = "button";
@@ -22318,6 +22409,13 @@ var cloakfall = (() => {
             return item;
           }));
         };
+        if (onHelp) {
+          const help = panelButton("How to play", () => {
+            setOpen(false);
+            onHelp();
+          }, "player-bar-action player-bar-help");
+          panel.append(help);
+        }
         let built = null;
         const sync = () => {
           const found = exports.MIRRORED_CONTROLS.map((control) => ({
@@ -22381,6 +22479,104 @@ var cloakfall = (() => {
       };
       exports.createControlPanel = createControlPanel;
       exports.default = exports.createControlPanel;
+    }
+  });
+
+  // dist/view/firstGameHints.js
+  var require_firstGameHints = __commonJS({
+    "dist/view/firstGameHints.js"(exports) {
+      "use strict";
+      init_process();
+      Object.defineProperty(exports, "__esModule", {
+        value: true
+      });
+      exports.createFirstGameHints = exports.hintLines = exports.HINTS_SEEN_KEY = void 0;
+      exports.HINTS_SEEN_KEY = "cloakfall:hints-seen";
+      var wasSeen = (store) => {
+        try {
+          return store?.getItem(exports.HINTS_SEEN_KEY) === "1";
+        } catch {
+          return false;
+        }
+      };
+      var markSeen = (store) => {
+        try {
+          store?.setItem(exports.HINTS_SEEN_KEY, "1");
+        } catch {
+        }
+      };
+      var hintLines = (players) => {
+        const opponents = players.filter((player) => !player.own && player.status > 0).length;
+        const own = players.some((player) => player.own);
+        return ["Tap a square on an opponent's board to fire.", ...opponents > 1 ? [`You have ${opponents} opponents: tap a name in the bar at the bottom to choose whose board to fire at.`] : [], ...own ? ["Tap your own name (you) in the bar to see your fleet."] : [], "Open the menu (\u2630) for your controls, like the sensor scan when the game has it, and to restart or quit."];
+      };
+      exports.hintLines = hintLines;
+      var myTurn = (players) => players.some((player) => player.own) && players.some((player) => player.target);
+      var createFirstGameHints = (doc, store = defaultStore(doc)) => {
+        const element = doc.createElement("div");
+        element.className = "first-game-hints";
+        element.id = "first-game-hints";
+        element.setAttribute("role", "dialog");
+        element.setAttribute("aria-labelledby", "first-game-hints-title");
+        element.hidden = true;
+        const title = doc.createElement("h2");
+        title.id = "first-game-hints-title";
+        title.textContent = "How to play";
+        const list = doc.createElement("ul");
+        const done = doc.createElement("button");
+        done.type = "button";
+        done.className = "first-game-hints-done";
+        done.textContent = "Got it";
+        element.append(title, list, done);
+        let shownThisVisit = false;
+        const open = (players) => {
+          list.replaceChildren(...(0, exports.hintLines)(players).map((line) => Object.assign(doc.createElement("li"), {
+            textContent: line
+          })));
+          element.hidden = false;
+          done.focus();
+        };
+        const close = () => {
+          if (element.hidden) {
+            return;
+          }
+          element.hidden = true;
+          markSeen(store);
+        };
+        done.addEventListener("click", close);
+        element.addEventListener("keydown", (event) => {
+          if (event.key === "Escape") {
+            event.stopPropagation();
+            close();
+          }
+        });
+        const update = (players, playing) => {
+          if (!playing) {
+            element.hidden = true;
+            return;
+          }
+          if (!shownThisVisit && myTurn(players) && !wasSeen(store)) {
+            shownThisVisit = true;
+            open(players);
+          }
+        };
+        return {
+          element,
+          isOpen: () => !element.hidden,
+          open,
+          close,
+          update
+        };
+      };
+      exports.createFirstGameHints = createFirstGameHints;
+      function defaultStore(doc) {
+        try {
+          return doc.defaultView?.localStorage ?? null;
+        } catch {
+          return null;
+        }
+      }
+      exports.default = exports.createFirstGameHints;
     }
   });
 
@@ -22533,6 +22729,7 @@ var cloakfall = (() => {
       });
       exports.installPlayerBar = exports.ownShotAnnouncement = exports.shotAlertText = exports.oneBoardCss = exports.readPlayers = exports.inPlay = exports.nextBarState = exports.boardToShow = exports.initialBarState = exports.OWN_BOARD_EVENT = exports.SHOT_ALERT_MS = exports.PHONE_MEDIA = exports.ONE_BOARD_MAX_HEIGHT_PX = exports.ONE_BOARD_MAX_WIDTH_PX = void 0;
       var controlPanel_1 = __importDefault(require_controlPanel());
+      var firstGameHints_1 = __importDefault(require_firstGameHints());
       var turnBanner_1 = __importDefault(require_turnBanner());
       var shotWatcher_1 = __importStar(require_shotWatcher());
       exports.ONE_BOARD_MAX_WIDTH_PX = 759;
@@ -22692,6 +22889,7 @@ var cloakfall = (() => {
           entry.style.setProperty("--player-colour", player.colour);
         }
         entry.classList.toggle("is-attacker", player.turn === "attacker");
+        entry.classList.toggle("is-target", player.target);
         entry.classList.toggle("is-out", !alive(player));
         setText(name, player.own ? `${player.name} (you)` : player.name);
         setText(status, statusText(player));
@@ -22732,8 +22930,10 @@ var cloakfall = (() => {
         let drawerOpen = false;
         let ownId = null;
         let toldOpen = null;
-        const menu = (0, controlPanel_1.default)(main);
-        nav.prepend(menu.panel);
+        const hints = (0, firstGameHints_1.default)(doc);
+        const menu = (0, controlPanel_1.default)(main, () => hints.open(players));
+        nav.prepend(hints.element, menu.panel);
+        menu.button.addEventListener("click", () => hints.close());
         nav.append(menu.button);
         const banner = (0, turnBanner_1.default)(doc);
         nav.after(banner.element);
@@ -22805,6 +23005,7 @@ var cloakfall = (() => {
           tellOwnBoard();
           doc.body.classList.toggle("has-own-board", playing && ownNow !== null);
           banner.update(players, playing);
+          hints.update(players, playing);
           if (!playing) {
             shots.reset();
             state = (0, exports.initialBarState)();
@@ -22988,6 +23189,62 @@ var cloakfall = (() => {
     }
   });
 
+  // dist/wakeLock.js
+  var require_wakeLock = __commonJS({
+    "dist/wakeLock.js"(exports) {
+      "use strict";
+      init_process();
+      Object.defineProperty(exports, "__esModule", {
+        value: true
+      });
+      exports.keepAwake = void 0;
+      var wanted = false;
+      var sentinel = null;
+      var listening = false;
+      var wakeLockApi = () => typeof navigator === "undefined" ? void 0 : navigator.wakeLock;
+      var acquire = async () => {
+        const api = wakeLockApi();
+        if (!api || !wanted || sentinel && !sentinel.released || document.visibilityState !== "visible") {
+          return;
+        }
+        try {
+          const lock = await api.request("screen");
+          if (!wanted) {
+            await lock.release();
+            return;
+          }
+          sentinel = lock;
+        } catch {
+        }
+      };
+      var onVisibilityChange = () => {
+        acquire();
+      };
+      var keepAwake = async (keep) => {
+        if (!wakeLockApi()) {
+          return;
+        }
+        wanted = keep;
+        if (!listening) {
+          document.addEventListener("visibilitychange", onVisibilityChange);
+          listening = true;
+        }
+        if (keep) {
+          return acquire();
+        }
+        const lock = sentinel;
+        sentinel = null;
+        if (lock && !lock.released) {
+          try {
+            await lock.release();
+          } catch {
+          }
+        }
+      };
+      exports.keepAwake = keepAwake;
+    }
+  });
+
   // dist/setup/startNewGame.js
   var require_startNewGame = __commonJS({
     "dist/setup/startNewGame.js"(exports) {
@@ -23016,6 +23273,7 @@ var cloakfall = (() => {
       var shadeShips_1 = __importDefault(require_shadeShips());
       var ownBoardReveal_1 = require_ownBoardReveal();
       var track_1 = require_track();
+      var wakeLock_1 = require_wakeLock();
       var clearBody = (parent) => {
         for (let i = parent.body.children.length - 1; i >= 0; --i) {
           treeloom_1.default.removeChild(parent.body, parent.body.children[i]);
@@ -23043,6 +23301,7 @@ var cloakfall = (() => {
         (0, gameSession_1.stopGame)(parent);
         (0, gameOptions_1.setHintSetting)(parent, hints);
         clearBody(parent);
+        (0, wakeLock_1.keepAwake)(true);
         (0, ownBoardReveal_1.listenForOwnBoard)(parent);
         if ((0, gameOptions_1.getGameMode)(parent) === "robots") {
           treeloom_1.default.renderHtml(treeloom_1.default.createDomItem((0, showShipsControl_1.default)()), parent.body);
@@ -23184,11 +23443,13 @@ var cloakfall = (() => {
       var treeloom_1 = __importDefault(require_main3());
       var mainMenu_1 = __importDefault(require_mainMenu());
       var introDemo_1 = require_introDemo();
+      var wakeLock_1 = require_wakeLock();
       var startMenu = (parent) => {
         for (let i = parent.body.children.length - 1; i >= 0; --i) {
           treeloom_1.default.removeChild(parent.body, parent.body.children[i]);
         }
         treeloom_1.default.renderHtml((0, mainMenu_1.default)(), parent.body);
+        (0, wakeLock_1.keepAwake)(false);
         if (typeof document !== "undefined" && parent.body.element?.matches?.("main.game") && document.querySelector("header.game-header")) {
           (0, introDemo_1.startIntroDemo)(parent.eventActions);
         }
@@ -23220,6 +23481,7 @@ var cloakfall = (() => {
       var showLobby_1 = require_showLobby();
       var si_funciona_1 = require_main();
       var track_1 = require_track();
+      var wakeLock_1 = require_wakeLock();
       var lastRoomState = null;
       var getLastRoomState = () => lastRoomState;
       exports.getLastRoomState = getLastRoomState;
@@ -23251,12 +23513,28 @@ var cloakfall = (() => {
         showSubPanel(entry, "remote-join-confirm");
         treeloom_1.default.getChildrenByName("remote-join-name", entry)[0].element.focus();
       };
+      var takeSeatBack = async (menu, entry, roomCode) => {
+        (0, showLobby_1.update)(treeloom_1.default.getChildrenByClass("remote-code-status", entry)[0], {
+          innerHTML: "Taking your seat back..."
+        });
+        showSubPanel(entry, "remote-code-entry");
+        const kept = (0, lobbySocket_1.storedSeat)(roomCode);
+        const answer = kept ? await (0, lobbySocket_1.resumeSeat)(kept.seat.token) : {
+          error: "No seat kept"
+        };
+        if ("error" in answer) {
+          await peekAndConfirm(entry, roomCode);
+          return;
+        }
+        (0, track_1.track)("online-resume", "Online: took a seat back after a reload");
+        (0, exports.enterWaitingRoom)(menu, answer);
+      };
       var showRemoteEntry = (menu, roomCode = "") => {
         const entry = treeloom_1.default.getChildrenByClass("remote-entry", menu)[0];
         (0, showLobby_1.show)(treeloom_1.default.getChildrenByClass("presets", menu)[0], false);
         (0, showLobby_1.show)(entry, true);
         if (roomCode) {
-          void peekAndConfirm(entry, roomCode);
+          void ((0, lobbySocket_1.storedSeat)(roomCode) ? takeSeatBack(menu, entry, roomCode) : peekAndConfirm(entry, roomCode));
           return;
         }
         pendingJoinCode = null;
@@ -23271,7 +23549,7 @@ var cloakfall = (() => {
           treeloom_1.default.renderHtml(treeloom_1.default.createDomItem({
             nodeName: "li",
             attributes: {
-              innerHTML: player.id === state.hostId ? `${(0, si_funciona_1.htmlEscape)(player.name)} (Host)` : (0, si_funciona_1.htmlEscape)(player.name)
+              innerHTML: `${(0, si_funciona_1.htmlEscape)(player.name)}${player.id === state.hostId ? " (Host)" : ""}${player.connected === false ? " (reconnecting...)" : ""}`
             }
           }), list);
         });
@@ -23281,7 +23559,10 @@ var cloakfall = (() => {
         (0, showLobby_1.update)(treeloom_1.default.getChildrenByClass("waiting-room-code", menu)[0], {
           innerHTML: `Room Code: ${state.roomCode}`
         });
-        (0, showLobby_1.show)(treeloom_1.default.getChildrenByClass("waiting-room-host-controls", menu)[0], state.hostId === (0, lobbySocket_1.getSocketId)());
+        (0, showLobby_1.show)(treeloom_1.default.getChildrenByClass("waiting-room-host-controls", menu)[0], state.hostId === (0, lobbySocket_1.getSeatId)());
+        (0, showLobby_1.update)(treeloom_1.default.getChildrenByClass("waiting-room-status", menu)[0], {
+          innerHTML: state.gameInProgress ? "A game is in progress. You'll join the next one when the host starts it." : ""
+        });
         const robotsInput = treeloom_1.default.getChildrenByName("waiting-room-robots", menu)[0];
         const robotsMax = state.maxRobots;
         const robotsElement = robotsInput.element;
@@ -23293,6 +23574,7 @@ var cloakfall = (() => {
       };
       var leaveToPresets = (menu, message = "") => {
         (0, lobbySocket_1.disconnectLobbySocket)();
+        (0, wakeLock_1.keepAwake)(false);
         history.replaceState(null, "", location.pathname);
         pendingJoinCode = null;
         (0, showLobby_1.show)(treeloom_1.default.getChildrenByClass("waiting-room", menu)[0], false);
@@ -23306,6 +23588,11 @@ var cloakfall = (() => {
         }
         (0, showLobby_1.show)(treeloom_1.default.getChildrenByClass("presets", menu)[0], !message);
       };
+      var seatLost = (root, message) => {
+        (0, remoteGame_1.leaveRemoteGame)(root);
+        const menu = treeloom_1.default.getChildrenByClass("main-menu", (0, startMenu_1.default)(root).body)[0];
+        leaveToPresets(menu, message);
+      };
       var returnToWaitingRoom = (root, state) => {
         (0, remoteGame_1.leaveRemoteGame)(root);
         const menu = treeloom_1.default.getChildrenByClass("main-menu", (0, startMenu_1.default)(root).body)[0];
@@ -23313,8 +23600,11 @@ var cloakfall = (() => {
       };
       var enterWaitingRoom = (menu, state) => {
         history.replaceState(null, "", `${location.pathname}?room=${state.roomCode}`);
+        (0, wakeLock_1.keepAwake)(true);
         (0, lobbySocket_1.onRoomUpdate)((newState) => renderRoomState(menu, newState));
         (0, lobbySocket_1.onRoomClosed)(() => leaveToPresets(menu, "The host left - room closed."));
+        (0, lobbySocket_1.onReconnect)((answer) => "error" in answer ? seatLost(treeloom_1.default.getTopParentItem(menu), `You were away too long and lost your seat. (${answer.error})`) : renderRoomState(menu, answer));
+        (0, lobbySocket_1.onSeatTaken)(() => seatLost(treeloom_1.default.getTopParentItem(menu), "This game was opened in another tab or device."));
         (0, lobbySocket_1.onBackToLobby)((newState) => returnToWaitingRoom(treeloom_1.default.getTopParentItem(menu), newState));
         (0, lobbySocket_1.connectLobbySocket)().once("gameUpdate", (firstUpdate) => (0, remoteGame_1.enterRemoteGame)(treeloom_1.default.getTopParentItem(menu), firstUpdate));
         renderRoomState(menu, state);
@@ -23597,7 +23887,7 @@ var cloakfall = (() => {
           return false;
         }
         const firstGoesFirst = treeloom_1.default.getChildrenByName("first-go-first", mainForm)[0].element.checked;
-        const hints = treeloom_1.default.getChildrenByName("hint-setting", mainForm)[0].element.value;
+        const hints = preset.fixedHints ?? treeloom_1.default.getChildrenByName("hint-setting", mainForm)[0].element.value;
         if (humans === 0) {
           robots = robots < 2 ? 2 : robots;
         }
@@ -23723,7 +24013,7 @@ var cloakfall = (() => {
       var isOnline = (root) => Boolean(root.forwardEvents);
       var gameActionsFor = (root) => {
         if (isOnline(root)) {
-          const host = (0, remoteListener_1.getLastRoomState)()?.hostId === (0, lobbySocket_1.getSocketId)();
+          const host = (0, remoteListener_1.getLastRoomState)()?.hostId === (0, lobbySocket_1.getSeatId)();
           const leave = {
             id: "leave",
             label: "Leave game",
