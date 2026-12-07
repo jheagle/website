@@ -5,6 +5,8 @@ kind: index
 
 # [js-build-tools](https://www.npmjs.com/package/js-build-tools)
 
+[![tests](https://github.com/jheagle/js-build-tools/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/jheagle/js-build-tools/actions/workflows/tests.yml)
+
 Centralize the build process for Node.js, JS and TypeScript projects into a single tool suite.
 
 ### Goals
@@ -453,6 +455,8 @@ Add the following to the exports in your `build-tools.config.json`:
 
 Be able to copy and reduce the file size of images into an output path.
 
+The optimizers are optional peer dependencies: install [sharp](https://sharp.pixelplumbing.com/) for JPEG and PNG and [svgo](https://svgo.dev/) for SVG (`npm install --save-dev sharp svgo`). JPEGs are re-encoded with mozjpeg, PNGs compressed losslessly, SVGs minified; sharp also drops metadata (EXIF, including any GPS position), turning photos upright first. Without an optimizer an image is copied as it is, and other types (GIF, WebP) are always copied.
+
 Add the following to the exports in your `build-tools.config.json`:
 
 ```
@@ -465,7 +469,7 @@ Add the following to the exports in your `build-tools.config.json`:
     "enabled": false,
     // Search pattern to find your images
     "from": "src/img/**/*.+(png|jpg|jpeg|gif|svg)",
-    // The JPEG quality (0 to 100) to compress to. Left false, mozjpeg uses its own default of 75, which can
+    // The JPEG quality (0 to 100) to compress to. Left false, sharp's mozjpeg mode uses 75, which can
     // visibly band smooth gradients in photos; 85 is usually indistinguishable from the original
     "jpegQuality": false,
     // Output directory for your images files
@@ -623,7 +627,7 @@ To make generating the documentation a deliberate step instead, set `docs.inBuil
 
 Unlike the rest of this file, this isn't a `build-tools.config.json`-driven feature with its own task - it's a pair of plain functions (`partials.loadPlaywright`/`partials.launchBrowser` and `partials.serveStatic`) for whatever your own script needs a real browser for: verifying a page that only works correctly in a real browser (for example one using `<script type="module">`, which no DOM-simulation library executes at all), or taking a real screenshot.
 
-`playwright` is an optional peer dependency, install it in your project with `npm install --save-dev playwright`, then fetch a real browser binary once per machine (not per project) with `npx playwright install chromium` - if that fails with "Playwright does not support chromium on ", your OS is too old for the current release; either upgrade it or pin an older `playwright` version known to still support it (confirmed: `1.62.1` is the newest release that still installs and runs real headless Chromium on Ubuntu 20.04).
+`playwright` is an optional peer dependency, install it in your project with `npm install --save-dev playwright`, then fetch a real browser binary once per machine (not per project) with `npx playwright install chromium` - if that fails with "Playwright does not support chromium on \<your distro>", your OS is too old for the current release; either upgrade it or pin an older `playwright` version known to still support it (confirmed: `1.62.1` is the newest release that still installs and runs real headless Chromium on Ubuntu 20.04).
 
 ```
 const { launchBrowser, serveStatic } = require('js-build-tools').partials

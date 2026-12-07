@@ -7,7 +7,7 @@ description: A setting that may only be a string.
 
 # StringSetting
 
-<SourceLink href="/source/gulp-config-mjs/#L48" label="gulp.config.mjs:48" />
+<SourceLink href="/projects/js-build-tools/docs/source/gulp-config-mjs/#L48" label="gulp.config.mjs:48" />
 
 A setting that may only be a string.
 
