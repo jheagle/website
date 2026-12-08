@@ -546,12 +546,43 @@ body.has-turn-banner main.game > .boards {
   }
 }
 .player-bar .player-bar-alert {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  max-width: 100%;
   font-size: 1.2rem;
   font-weight: 700;
   text-transform: uppercase;
 }
-.player-bar .player-bar-alert:empty {
+.player-bar .player-bar-alert:has(.player-bar-alert-text:empty) {
   display: none;
+}
+.player-bar .player-bar-alert-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.player-bar .player-bar-pips {
+  display: inline-flex;
+  flex: none;
+  gap: 0.2rem;
+}
+.player-bar .player-bar-pips:empty {
+  display: none;
+}
+.player-bar .player-bar-pips.is-sunk {
+  background: linear-gradient(transparent calc(50% - 1px), currentColor calc(50% - 1px), currentColor calc(50% + 1px), transparent calc(50% + 1px));
+}
+.player-bar .player-bar-pip {
+  width: 0.8rem;
+  height: 0.8rem;
+  box-sizing: border-box;
+  border: 2px solid currentColor;
+  border-radius: 2px;
+}
+.player-bar .player-bar-pip.is-hit {
+  background-color: currentColor;
 }
 .player-bar .player-bar-entry.was-hit {
   border-color: #ff8a3d;
@@ -698,9 +729,36 @@ body.has-turn-banner main.game > .boards {
     width: clamp(1.6rem, min((100vw - 4rem) / 10, (100vh - 22rem) / 10), 6rem);
     width: clamp(1.6rem, min((100vw - 4rem) / 10, (100dvh - 22rem) / 10), 6rem);
   }
+  main.game > .boards > .player:not(.role-own) {
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+  main.game > .boards > .player:not(.role-own) > .player-stats {
+    margin-top: 0.4rem;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  main.game > .boards > .player:not(.role-own) > .player-stats .player-name {
+    margin-bottom: 0.3rem;
+  }
+  main.game > .boards > .player:not(.role-own) > .player-stats > ul {
+    grid-column: 1/-1;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.2rem 1.4rem;
+    font-size: 1.2rem;
+  }
   body.has-player-bar main.game > .boards > .player.role-own .matrix .layer .row .column {
     height: clamp(2.6rem, (min(92vw, 36rem) - 4rem) / 10, 3.4rem);
     width: clamp(2.6rem, (min(92vw, 36rem) - 4rem) / 10, 3.4rem);
+  }
+}
+@media (max-width: 759px) and (min-height: 640px) {
+  main.game > .boards > .player:not(.role-own) .matrix .layer .row .column {
+    height: clamp(1.6rem, min((100vw - 4rem) / 10, (100vh - 26rem) / 10), 6rem);
+    height: clamp(1.6rem, min((100vw - 4rem) / 10, (100dvh - 26rem) / 10), 6rem);
+    width: clamp(1.6rem, min((100vw - 4rem) / 10, (100vh - 26rem) / 10), 6rem);
+    width: clamp(1.6rem, min((100vw - 4rem) / 10, (100dvh - 26rem) / 10), 6rem);
   }
 }
 .player-bar button.player-bar-entry.is-target {
@@ -772,4 +830,30 @@ body.has-turn-banner main.game > .boards {
 .player-bar .player-bar-panel .player-bar-help {
   width: 100%;
   margin-top: 1.4rem;
+}
+
+.main-menu .content .name-field {
+  display: block;
+  width: min(32rem, 92%);
+  margin: 1rem auto;
+}
+
+.name-field .name-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.3rem;
+}
+.name-field .name-row input {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.name-field .name-row .name-dice, .name-field .name-row .name-clear {
+  flex: none;
+  width: 2.6rem;
+  height: 2.6rem;
+  padding: 0;
+  font-size: 1.4rem;
+  line-height: 1;
+  cursor: pointer;
 }

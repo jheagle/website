@@ -13202,6 +13202,7 @@ var cloakfall = (() => {
         queue: si_funciona_1.default.queueTimeout(),
         generation: 0,
         turnTimer: false,
+        endedGeneration: -1,
         placement: null,
         onGameOver: null,
         onAttackerChanged: null
@@ -13312,8 +13313,10 @@ var cloakfall = (() => {
       var coordinateName = (point) => `${String.fromCharCode(65 + point.x)}${point.y + 1}`;
       exports.coordinateName = coordinateName;
       var tileLabel = (tile) => {
-        const colour = tile.attributes?.style?.backgroundColor ?? "";
-        return [(0, exports.coordinateName)(tile.point), colourWords[colour]].filter(Boolean).join(", ");
+        const attributes = tile.attributes ?? {};
+        const words = colourWords[attributes.style?.backgroundColor ?? ""];
+        const ship = words === "hit" && attributes["data-ship"] ? `${attributes["data-ship"]}${attributes["data-sunk"] === "true" ? ", sunk" : ""}` : "";
+        return [(0, exports.coordinateName)(tile.point), words, ship].filter(Boolean).join(", ");
       };
       exports.tileLabel = tileLabel;
       var labelTile = (tile) => {
@@ -13473,10 +13476,22 @@ var cloakfall = (() => {
       Object.defineProperty(exports, "__esModule", {
         value: true
       });
-      exports.PLAYER_CONTROLS_CLASS = void 0;
+      exports.shipLine = exports.shipHits = exports.PLAYER_CONTROLS_CLASS = void 0;
       var gameOptions_1 = require_gameOptions();
       var si_funciona_1 = require_main();
       exports.PLAYER_CONTROLS_CLASS = "player-controls";
+      var shipHits = (ship) => Math.round(ship.parts.length * (100 - ship.status) / 100);
+      exports.shipHits = shipHits;
+      var shipLine = (ship) => {
+        const size = ship.parts.length;
+        const hits = (0, exports.shipHits)(ship);
+        const pips = Array.from({
+          length: size
+        }, (_, i) => `<span class="ship-pip${i < hits ? " is-hit" : ""}"></span>`).join("");
+        const words = hits >= size ? "sunk" : `${hits} of ${size} hit`;
+        return `<strong>${(0, si_funciona_1.htmlEscape)(ship.name)}</strong> <span class="ship-pips" aria-hidden="true">${pips}</span><span class="visually-hidden">: ${words}</span>`;
+      };
+      exports.shipLine = shipLine;
       var playerStats = (player, status = "", item = player) => {
         const hintControl = player.isRobot || (0, gameOptions_1.getHintSetting)(item) !== "optional" ? [] : [{
           nodeName: "label",
@@ -13512,7 +13527,9 @@ var cloakfall = (() => {
             // reads the rendered page: a status as a number, and whose turn it is (the text above says "ATTACKER" instead
             // of the status then). Rounded like the text.
             "data-status": String(Math.round((player.status ?? 0) * 100) / 100),
-            "data-turn": player.attacker ? "attacker" : status === "WINNER" ? "winner" : ""
+            // The winner first: they fired the last shot, so they are still the attacker too (CLOA-38: read as 'attacker',
+            // the bar kept the game in play and left the drawer and banner over the final score)
+            "data-turn": status === "WINNER" ? "winner" : player.attacker ? "attacker" : ""
           },
           children: [{
             nodeName: "span",
@@ -13532,7 +13549,8 @@ var cloakfall = (() => {
             children: player.shipFleet.map((ship) => ({
               nodeName: "li",
               attributes: {
-                innerHTML: `<strong>${ship.name} (${ship.parts.length}):</strong> ${Math.round(ship.status * 100) / 100}%`
+                className: ship.status <= 0 ? "ship-line is-sunk" : "ship-line",
+                innerHTML: (0, exports.shipLine)(ship)
               }
             }))
           }]
@@ -14266,6 +14284,10 @@ var cloakfall = (() => {
       var track_1 = require_track();
       var endGame = (winner) => {
         const parent = treeloom_1.default.getTopParentItem(winner);
+        const session = (0, gameSession_1.getSession)(parent);
+        if (session.endedGeneration === session.generation) {
+          return [winner];
+        }
         const players = winner.parentItem.children;
         players.map((player) => (0, updatePlayerStats_1.default)(player));
         winner = (0, updatePlayerStats_1.default)(winner, "WINNER");
@@ -14277,6 +14299,8 @@ var cloakfall = (() => {
         } else {
           treeloom_1.default.renderHtml((0, finalScore_1.default)(players), parent.body);
         }
+        (0, gameSession_1.stopGame)(parent);
+        session.endedGeneration = session.generation;
         return [winner];
       };
       exports.default = endGame;
@@ -14849,19 +14873,30 @@ var cloakfall = (() => {
       Object.defineProperty(exports, "__esModule", {
         value: true
       });
-      exports.nameHitShip = void 0;
+      exports.markSunk = exports.nameHitShip = void 0;
       var treeloom_1 = __importDefault(require_main3());
       var treeloom_matrix_1 = __importDefault(require_main4());
       var attackLock_1 = __importDefault(require_attackLock());
       var setHit_1 = __importDefault(require_setHit());
       var updatePlayerStats_1 = __importDefault(require_updatePlayerStats());
       var updateScore_1 = __importDefault(require_updateScore());
+      var labelTile_1 = __importDefault(require_labelTile());
       var nameHitShip = (cell, ship) => {
         cell.attributes["data-ship"] = ship.name;
         cell.attributes["data-ship-hits"] = String(ship.parts.filter((part) => part.isHit).length);
         cell.attributes["data-ship-size"] = String(ship.parts.length);
+        cell.attributes["data-ship-initial"] = ship.name.charAt(0).toUpperCase();
       };
       exports.nameHitShip = nameHitShip;
+      var markSunk = (ship, except) => {
+        ship.parts.forEach((part) => {
+          part.attributes["data-sunk"] = "true";
+          if (part !== except && part.element) {
+            treeloom_1.default.updateElement((0, labelTile_1.default)(part));
+          }
+        });
+      };
+      exports.markSunk = markSunk;
       var attackFleet = (target) => {
         const attackLock = (0, attackLock_1.default)(target);
         let player = treeloom_1.default.getParentsByClass("player", target)[0];
@@ -14889,9 +14924,15 @@ var cloakfall = (() => {
         }
         if (hitShip) {
           const theHitShip = hitShip;
-          player = (0, updatePlayerStats_1.default)(player, `${Math.round(player.status * 100) / 100}%`);
           (0, exports.nameHitShip)(hitCell, theHitShip);
           sunkShip = theHitShip.status <= 0 ? theHitShip.parts.length : 0;
+          if (sunkShip) {
+            (0, exports.markSunk)(theHitShip, hitCell);
+          }
+          if (hitCell.element && hitCell.attributes["data-shot"]) {
+            treeloom_1.default.updateElement((0, labelTile_1.default)(hitCell));
+          }
+          player = (0, updatePlayerStats_1.default)(player, `${Math.round(player.status * 100) / 100}%`);
         }
         return (0, updateScore_1.default)(hitCell.hasShip, sunkShip, players);
       };
@@ -15148,22 +15189,33 @@ var cloakfall = (() => {
             maxLength: 20,
             placeholder: "Your name"
           }
-        }, ...[{
-          action: "placement-continue",
-          label: "Continue"
-        }, {
-          action: "placement-randomise",
-          label: "Randomise"
-        }, {
-          action: "placement-done",
-          label: "Done"
-        }, {
-          action: "begin-random",
-          label: "Random"
-        }, {
-          action: "begin-order",
-          label: "Set order"
-        }].map(({
+        }, ...[
+          {
+            action: "placement-continue",
+            label: "Continue"
+          },
+          {
+            action: "placement-done",
+            label: "Done"
+          },
+          // Placing by hand comes first (CLOA-23): Randomise and Clear are the secondary choices
+          {
+            action: "placement-randomise",
+            label: "Randomise"
+          },
+          {
+            action: "placement-clear",
+            label: "Clear"
+          },
+          {
+            action: "begin-random",
+            label: "Random"
+          },
+          {
+            action: "begin-order",
+            label: "Set order"
+          }
+        ].map(({
           action,
           label
         }) => ({
@@ -15199,8 +15251,11 @@ var cloakfall = (() => {
       Object.defineProperty(exports, "__esModule", {
         value: true
       });
-      exports.placeShip = exports.isValidPlacement = void 0;
+      exports.liftShip = exports.clearBoard = exports.placeShip = exports.isValidPlacement = void 0;
+      var treeloom_1 = __importDefault(require_main3());
       var treeloom_matrix_1 = __importDefault(require_main4());
+      var si_funciona_1 = __importDefault(require_main());
+      var labelTile_1 = __importDefault(require_labelTile());
       var buildShip_1 = __importDefault(require_buildShip());
       var checkIfShipCell_1 = __importDefault(require_checkIfShipCell());
       var isValidPlacement = (board, start, end, length) => {
@@ -15217,6 +15272,43 @@ var cloakfall = (() => {
       exports.isValidPlacement = isValidPlacement;
       var placeShip = (board, shipInfo, start, end, view = true) => (0, exports.isValidPlacement)(board, start, end, shipInfo.size) ? (0, buildShip_1.default)(shipInfo, treeloom_matrix_1.default.getLinePoints(start, end), board, view) : false;
       exports.placeShip = placeShip;
+      var clearBoard = (board) => {
+        treeloom_matrix_1.default.getLayerPoints(board, 0).forEach((p) => {
+          const tile = treeloom_matrix_1.default.getDomItemFromPoint(p, board);
+          treeloom_1.default.updateElement((0, labelTile_1.default)(si_funciona_1.default.mergeObjectsMutable(tile, {
+            hasShip: false,
+            attributes: {
+              style: {
+                backgroundColor: ""
+              }
+            }
+          })));
+        });
+      };
+      exports.clearBoard = clearBoard;
+      var liftShip = (fleet, board, point) => {
+        const index = fleet.findIndex((placed) => placed.parts.some((part) => part.point.x === point.x && part.point.y === point.y));
+        if (index < 0) {
+          return null;
+        }
+        const [lifted] = fleet.splice(index, 1);
+        lifted.parts.forEach((part) => {
+          const tile = treeloom_matrix_1.default.getDomItemFromPoint(part.point, board);
+          treeloom_1.default.updateElement((0, labelTile_1.default)(si_funciona_1.default.mergeObjectsMutable(tile, {
+            hasShip: false,
+            attributes: {
+              style: {
+                backgroundColor: ""
+              }
+            }
+          })));
+        });
+        return {
+          name: lifted.name,
+          size: lifted.parts.length
+        };
+      };
+      exports.liftShip = liftShip;
     }
   });
 
@@ -15307,7 +15399,7 @@ var cloakfall = (() => {
       Object.defineProperty(exports, "__esModule", {
         value: true
       });
-      exports.finishTurn = exports.randomOrder = exports.pickOrder = exports.chooseOrder = exports.randomise = exports.placeCell = exports.continueTurn = exports.setStatsShown = exports.startPlacement = exports.isPlacing = void 0;
+      exports.finishTurn = exports.randomOrder = exports.pickOrder = exports.chooseOrder = exports.clearShips = exports.randomise = exports.placeCell = exports.continueTurn = exports.placingMessage = exports.setStatsShown = exports.startPlacement = exports.isPlacing = void 0;
       var treeloom_1 = __importDefault(require_main3());
       var labelTile_1 = __importDefault(require_labelTile());
       var treeloom_matrix_1 = __importDefault(require_main4());
@@ -15410,6 +15502,10 @@ var cloakfall = (() => {
         update(child(session.panel, "placement-name"), shown(nameShown));
         update(child(session.panel, "placement-continue"), shown(continueShown));
         update(child(session.panel, "placement-randomise"), shown(placingShown));
+        update(child(session.panel, "placement-clear"), {
+          ...shown(placingShown),
+          disabled: !placingShown || !current(session)?.shipFleet.length
+        });
         update(child(session.panel, "placement-done"), {
           ...shown(placingShown),
           disabled: !doneEnabled
@@ -15443,10 +15539,15 @@ var cloakfall = (() => {
           nameShown: true
         });
       };
+      var placingMessage = (next, anyPlaced) => {
+        const pickUp = anyPlaced ? " Tap a placed ship to pick it up and move or turn it." : "";
+        return next ? `Place your ${next.name} (${next.size} cells): tap where it starts, then where it ends.${pickUp}${anyPlaced ? "" : " Or press Randomise to place them all for you."}` : `All placed.${pickUp} Press Done when you're happy.`;
+      };
+      exports.placingMessage = placingMessage;
       var showPlacing = (session) => {
         showOnly(session, current(session));
         const next = session.pending[0];
-        setMessage(session, next ? `Place your ${next.name} (${next.size} cells): click where it starts, then where it ends.` : "All placed. Press Done to continue.");
+        setMessage(session, (0, exports.placingMessage)(next, current(session).shipFleet.length > 0));
         setButtons(session, {
           placingShown: true,
           doneEnabled: !session.pending.length,
@@ -15491,8 +15592,21 @@ var cloakfall = (() => {
         }
         const player = current(session);
         const point = tile.point;
+        if (session.stage !== "placing" || board !== player.board) {
+          return;
+        }
+        if (!session.start) {
+          const lifted = (0, placeShip_1.liftShip)(player.shipFleet, player.board, point);
+          if (lifted) {
+            session.pending.unshift(lifted);
+            (0, updatePlayerStats_1.default)(player);
+            showPlacing(session);
+            setMessage(session, `Picked up your ${lifted.name}. Tap where it starts, then where it ends.`);
+            return;
+          }
+        }
         const next = session.pending[0];
-        if (session.stage !== "placing" || !next || board !== player.board) {
+        if (!next) {
           return;
         }
         if (!session.start) {
@@ -15527,17 +15641,7 @@ var cloakfall = (() => {
       var randomise = (item) => {
         const session = active(item);
         const player = current(session);
-        treeloom_matrix_1.default.getLayerPoints(player.board, 0).forEach((p) => {
-          const tile = treeloom_matrix_1.default.getDomItemFromPoint(p, player.board);
-          treeloom_1.default.updateElement((0, labelTile_1.default)(si_funciona_1.default.mergeObjectsMutable(tile, {
-            hasShip: false,
-            attributes: {
-              style: {
-                backgroundColor: ""
-              }
-            }
-          })));
-        });
+        (0, placeShip_1.clearBoard)(player.board);
         player.shipFleet = (0, generateRandomFleet_1.default)(defaultFleet_1.defaultShipSpecs, player.board, true);
         session.pending = [];
         session.start = null;
@@ -15545,6 +15649,18 @@ var cloakfall = (() => {
         showPlacing(session);
       };
       exports.randomise = randomise;
+      var clearShips = (item) => {
+        const session = active(item);
+        const player = current(session);
+        (0, placeShip_1.clearBoard)(player.board);
+        showStart(session, null, 0);
+        player.shipFleet = [];
+        session.pending = [...defaultFleet_1.defaultShipSpecs];
+        session.start = null;
+        (0, updatePlayerStats_1.default)(player);
+        showPlacing(session);
+      };
+      exports.clearShips = clearShips;
       var hideShips = (player) => {
         treeloom_matrix_1.default.getLayerPoints(player.board, 0).forEach((p) => {
           const tile = treeloom_matrix_1.default.getDomItemFromPoint(p, player.board);
@@ -15754,34 +15870,51 @@ var cloakfall = (() => {
         attributes: {
           className: "remote-placement-panel"
         },
-        children: [{
-          nodeName: "p",
-          attributes: {
-            className: "remote-placement-message",
-            innerHTML: ""
-          }
-        }, {
-          nodeName: "button",
-          attributes: {
-            className: "remote-placement-randomise",
-            type: "button",
-            innerHTML: "Randomise"
+        children: [
+          {
+            nodeName: "p",
+            attributes: {
+              className: "remote-placement-message",
+              innerHTML: ""
+            }
           },
-          eventListeners: {
-            click: listener("remotePlacementListener")
-          }
-        }, {
-          nodeName: "button",
-          attributes: {
-            className: "remote-placement-ready",
-            type: "button",
-            innerHTML: "Ready",
-            disabled: true
+          {
+            nodeName: "button",
+            attributes: {
+              className: "remote-placement-randomise",
+              type: "button",
+              innerHTML: "Randomise"
+            },
+            eventListeners: {
+              click: listener("remotePlacementListener")
+            }
           },
-          eventListeners: {
-            click: listener("remotePlacementListener")
+          {
+            nodeName: "button",
+            attributes: {
+              className: "remote-placement-ready",
+              type: "button",
+              innerHTML: "Ready",
+              disabled: true
+            },
+            eventListeners: {
+              click: listener("remotePlacementListener")
+            }
+          },
+          // Last, so the Randomise and Ready buttons keep their places in the panel (CLOA-23)
+          {
+            nodeName: "button",
+            attributes: {
+              className: "remote-placement-clear",
+              type: "button",
+              innerHTML: "Clear",
+              disabled: true
+            },
+            eventListeners: {
+              click: listener("remotePlacementListener")
+            }
           }
-        }]
+        ]
       });
       exports.default = remotePlacementPanel;
     }
@@ -15897,7 +16030,7 @@ var cloakfall = (() => {
       Object.defineProperty(exports, "__esModule", {
         value: true
       });
-      exports.chooseOrderRandom = exports.beginOrderSet = exports.randomiseRemoteShips = exports.readyRemotePlayer = exports.handleRemoteBoardClick = exports.pickRemoteOrder = exports.startRemotePlacement = exports.orderingMessage = exports.remotePlacementStage = exports.isHostOnlyStage = exports.cancelRemotePlacement = exports.isRemoteSessionActive = exports.PLACEMENT_TIMEOUT_MS = void 0;
+      exports.chooseOrderRandom = exports.beginOrderSet = exports.clearRemoteShips = exports.randomiseRemoteShips = exports.readyRemotePlayer = exports.handleRemoteBoardClick = exports.pickRemoteOrder = exports.startRemotePlacement = exports.orderingMessage = exports.remotePlacementStage = exports.isHostOnlyStage = exports.cancelRemotePlacement = exports.isRemoteSessionActive = exports.PLACEMENT_TIMEOUT_MS = void 0;
       var treeloom_1 = __importDefault(require_main3());
       var labelTile_1 = __importDefault(require_labelTile());
       var treeloom_matrix_1 = __importDefault(require_main4());
@@ -15907,6 +16040,7 @@ var cloakfall = (() => {
       var queue_1 = __importDefault(require_queue());
       var placeShip_1 = require_placeShip();
       var placement_1 = require_placement();
+      var placement_2 = require_placement();
       var remotePlacementPanel_1 = __importDefault(require_remotePlacementPanel());
       var remoteOrderingPanel_1 = __importDefault(require_remoteOrderingPanel());
       var orderPicks_1 = require_orderPicks();
@@ -15951,13 +16085,17 @@ var cloakfall = (() => {
         const panel = panelOf(player);
         const next = state.pending[0];
         update(child(panel, "remote-placement-message"), {
-          innerHTML: state.ready ? "Ready - waiting for everyone else." : next ? `Place your ${next.name} (${next.size} cells): click where it starts, then where it ends.` : "All placed. Press Ready when you are."
+          innerHTML: state.ready ? "Ready - waiting for everyone else." : (state.message ?? (0, placement_1.placingMessage)(next, player.shipFleet.length > 0)).replace("Press Done", "Press Ready")
         });
+        state.message = void 0;
         update(child(panel, "remote-placement-ready"), {
           disabled: state.ready || state.pending.length > 0
         });
         update(child(panel, "remote-placement-randomise"), {
           disabled: state.ready
+        });
+        update(child(panel, "remote-placement-clear"), {
+          disabled: state.ready || player.shipFleet.length === 0
         });
       };
       var showStart = (player, point, size) => {
@@ -16026,7 +16164,7 @@ var cloakfall = (() => {
         update(root.body, {
           "data-placement-deadline": String(session.deadline)
         });
-        (0, placement_1.setStatsShown)(players, false);
+        (0, placement_2.setStatsShown)(players, false);
         players.filter((player) => !player.isRobot).forEach((player) => {
           treeloom_1.default.renderHtml(treeloom_1.default.createDomItem((0, remotePlacementPanel_1.default)()), player);
           renderPanel(session, player);
@@ -16044,11 +16182,20 @@ var cloakfall = (() => {
         if (state.ready) {
           return;
         }
+        const point = tile.point;
+        if (!state.start) {
+          const lifted = (0, placeShip_1.liftShip)(player.shipFleet, player.board, point);
+          if (lifted) {
+            state.pending.unshift(lifted);
+            state.message = `Picked up your ${lifted.name}. Tap where it starts, then where it ends.`;
+            renderPanel(session, player);
+            return;
+          }
+        }
         const next = state.pending[0];
         if (!next) {
           return;
         }
-        const point = tile.point;
         if (!state.start) {
           state.start = point;
           showStart(player, point, next.size);
@@ -16158,23 +16305,27 @@ var cloakfall = (() => {
         if (state.ready) {
           return;
         }
-        treeloom_matrix_1.default.getLayerPoints(player.board, 0).forEach((p) => {
-          const tile = treeloom_matrix_1.default.getDomItemFromPoint(p, player.board);
-          treeloom_1.default.updateElement((0, labelTile_1.default)(si_funciona_1.default.mergeObjectsMutable(tile, {
-            hasShip: false,
-            attributes: {
-              style: {
-                backgroundColor: ""
-              }
-            }
-          })));
-        });
+        (0, placeShip_1.clearBoard)(player.board);
         player.shipFleet = (0, generateRandomFleet_1.default)(defaultFleet_1.defaultShipSpecs, player.board, true);
         state.pending = [];
         state.start = null;
         renderPanel(session, player);
       };
       exports.randomiseRemoteShips = randomiseRemoteShips;
+      var clearRemoteShips = (player) => {
+        const session = activeSession(player);
+        const state = session.playerState.get(player);
+        if (state.ready) {
+          return;
+        }
+        (0, placeShip_1.clearBoard)(player.board);
+        showStart(player, null, 0);
+        player.shipFleet = [];
+        state.pending = [...defaultFleet_1.defaultShipSpecs];
+        state.start = null;
+        renderPanel(session, player);
+      };
+      exports.clearRemoteShips = clearRemoteShips;
       var beginOrderSet = (item) => {
         const session = activeSession(item);
         if (session.stage !== "choosing") {
@@ -16242,7 +16393,7 @@ var cloakfall = (() => {
             display: "none"
           }
         });
-        (0, placement_1.setStatsShown)(session.players, true);
+        (0, placement_2.setStatsShown)(session.players, true);
         update(root.body, {
           "data-placement-deadline": ""
         });
@@ -16313,6 +16464,8 @@ var cloakfall = (() => {
           (0, placement_1.continueTurn)(target);
         } else if (className.includes("placement-randomise")) {
           (0, placement_1.randomise)(target);
+        } else if (className.includes("placement-clear")) {
+          (0, placement_1.clearShips)(target);
         } else if (className.includes("placement-done")) {
           (0, placement_1.finishTurn)(target);
         } else if (className.includes("begin-random")) {
@@ -21187,7 +21340,7 @@ var cloakfall = (() => {
       Object.defineProperty(exports, "__esModule", {
         value: true
       });
-      exports.leaveRemoteGame = exports.enterRemoteGame = exports.deadlineOf = void 0;
+      exports.leaveRemoteGame = exports.enterRemoteGame = exports.deadlineOf = exports.localDeadline = void 0;
       var treeloom_1 = __importDefault(require_main3());
       var treeloom_matrix_1 = __importDefault(require_main4());
       var lobbySocket_1 = require_lobbySocket();
@@ -21198,21 +21351,24 @@ var cloakfall = (() => {
           treeloom_1.default.removeChild(parent, parent.children[i]);
         }
       };
-      var deadlineOf = (redactedBody) => {
+      var localDeadline = (deadline, serverNow, now = Date.now()) => serverNow > 0 ? now + (deadline - serverNow) : deadline;
+      exports.localDeadline = localDeadline;
+      var deadlineOf = (redactedBody, now = Date.now()) => {
+        const serverNow = Number(redactedBody.attributes?.["data-server-now"] ?? 0) || 0;
         const placement = redactedBody.attributes?.["data-placement-deadline"];
         if (placement) {
           const ordering = redactedBody.children.find((child) => child.attributes?.className === "remote-ordering");
           const choosingOrder = ordering !== void 0 && ordering.attributes?.style?.display !== "none";
           return {
             kind: choosingOrder ? "ordering" : "placement",
-            deadline: Number(placement)
+            deadline: (0, exports.localDeadline)(Number(placement), serverNow, now)
           };
         }
         const turn = redactedBody.attributes?.["data-turn-deadline"];
         if (turn) {
           return {
             kind: "turn",
-            deadline: Number(turn)
+            deadline: (0, exports.localDeadline)(Number(turn), serverNow, now)
           };
         }
         return null;
@@ -21411,7 +21567,7 @@ var cloakfall = (() => {
         value: true
       });
       exports.releaseNotesUrl = exports.RELEASES_URL = exports.version = void 0;
-      exports.version = "3.0.0";
+      exports.version = "3.1.0";
       exports.RELEASES_URL = "https://github.com/jheagle/cloakfall/releases";
       var releaseNotesUrl = (forVersion = exports.version) => `${exports.RELEASES_URL}/tag/v${forVersion}`;
       exports.releaseNotesUrl = releaseNotesUrl;
@@ -21439,6 +21595,66 @@ var cloakfall = (() => {
         listenerArgs: {},
         listenerOptions: false
       }];
+      var nameField = (id, label, kind, max) => ({
+        nodeName: "div",
+        attributes: {
+          className: "form-group name-field"
+        },
+        children: [{
+          nodeName: "label",
+          attributes: {
+            for: id,
+            innerText: label
+          }
+        }, {
+          nodeName: "div",
+          attributes: {
+            className: "name-row"
+          },
+          children: [{
+            nodeName: "input",
+            attributes: {
+              id,
+              name: id,
+              type: "text",
+              required: "",
+              maxlength: max,
+              autocomplete: "off",
+              className: "random-name",
+              "data-kind": kind
+            },
+            eventListeners: {
+              focus: listener("remoteListener")
+            }
+          }, {
+            nodeName: "button",
+            attributes: {
+              className: "name-dice",
+              type: "button",
+              "data-field": id,
+              "aria-label": `New random ${kind === "lobby" ? "lobby name" : "name"}`,
+              title: "New random name",
+              innerHTML: "&#127922;"
+            },
+            eventListeners: {
+              click: listener("remoteListener")
+            }
+          }, {
+            nodeName: "button",
+            attributes: {
+              className: "name-clear",
+              type: "button",
+              "data-field": id,
+              "aria-label": `Clear ${label.toLowerCase()}`,
+              title: "Clear",
+              innerHTML: "&times;"
+            },
+            eventListeners: {
+              click: listener("remoteListener")
+            }
+          }]
+        }]
+      });
       var mainMenu = () => treeloom_1.default.createDomItem({
         nodeName: "div",
         attributes: {
@@ -21594,47 +21810,7 @@ var cloakfall = (() => {
                     className: "lobby-title",
                     innerHTML: "Host a Game"
                   }
-                }, {
-                  nodeName: "div",
-                  attributes: {
-                    className: "form-group"
-                  },
-                  children: [{
-                    nodeName: "label",
-                    attributes: {
-                      for: "remote-room-name",
-                      innerText: "Lobby Name"
-                    }
-                  }, {
-                    nodeName: "input",
-                    attributes: {
-                      id: "remote-room-name",
-                      name: "remote-room-name",
-                      type: "text",
-                      required: ""
-                    }
-                  }]
-                }, {
-                  nodeName: "div",
-                  attributes: {
-                    className: "form-group"
-                  },
-                  children: [{
-                    nodeName: "label",
-                    attributes: {
-                      for: "remote-host-name",
-                      innerText: "Your Name"
-                    }
-                  }, {
-                    nodeName: "input",
-                    attributes: {
-                      id: "remote-host-name",
-                      name: "remote-host-name",
-                      type: "text",
-                      required: ""
-                    }
-                  }]
-                }, {
+                }, nameField("remote-room-name", "Lobby Name", "lobby", 40), nameField("remote-host-name", "Your Name", "player", 24), {
                   nodeName: "button",
                   attributes: {
                     className: "remote-host-submit",
@@ -21739,27 +21915,7 @@ var cloakfall = (() => {
                   attributes: {
                     className: "remote-join-message"
                   }
-                }, {
-                  nodeName: "div",
-                  attributes: {
-                    className: "form-group"
-                  },
-                  children: [{
-                    nodeName: "label",
-                    attributes: {
-                      for: "remote-join-name",
-                      innerText: "Your Name"
-                    }
-                  }, {
-                    nodeName: "input",
-                    attributes: {
-                      id: "remote-join-name",
-                      name: "remote-join-name",
-                      type: "text",
-                      required: ""
-                    }
-                  }]
-                }, {
+                }, nameField("remote-join-name", "Your Name", "player", 24), {
                   nodeName: "button",
                   attributes: {
                     className: "remote-join-submit",
@@ -22727,7 +22883,7 @@ var cloakfall = (() => {
       Object.defineProperty(exports, "__esModule", {
         value: true
       });
-      exports.installPlayerBar = exports.ownShotAnnouncement = exports.shotAlertText = exports.oneBoardCss = exports.readPlayers = exports.inPlay = exports.nextBarState = exports.boardToShow = exports.initialBarState = exports.OWN_BOARD_EVENT = exports.SHOT_ALERT_MS = exports.PHONE_MEDIA = exports.ONE_BOARD_MAX_HEIGHT_PX = exports.ONE_BOARD_MAX_WIDTH_PX = void 0;
+      exports.installPlayerBar = exports.ownShotAnnouncement = exports.ownShotAlert = exports.shotAlertText = exports.oneBoardCss = exports.readPlayers = exports.inPlay = exports.nextBarState = exports.boardToShow = exports.initialBarState = exports.OWN_BOARD_EVENT = exports.SHOT_ALERT_MS = exports.NO_FLEET_LIST_MEDIA = exports.FLEET_LIST_MEDIA = exports.PHONE_MEDIA = exports.ONE_BOARD_MAX_HEIGHT_PX = exports.ONE_BOARD_MAX_WIDTH_PX = void 0;
       var controlPanel_1 = __importDefault(require_controlPanel());
       var firstGameHints_1 = __importDefault(require_firstGameHints());
       var turnBanner_1 = __importDefault(require_turnBanner());
@@ -22735,6 +22891,8 @@ var cloakfall = (() => {
       exports.ONE_BOARD_MAX_WIDTH_PX = 759;
       exports.ONE_BOARD_MAX_HEIGHT_PX = 500;
       exports.PHONE_MEDIA = `(max-width: ${exports.ONE_BOARD_MAX_WIDTH_PX}px), (max-height: ${exports.ONE_BOARD_MAX_HEIGHT_PX}px)`;
+      exports.FLEET_LIST_MEDIA = `(max-width: ${exports.ONE_BOARD_MAX_WIDTH_PX}px) and (min-height: 640px)`;
+      exports.NO_FLEET_LIST_MEDIA = `(max-height: ${exports.ONE_BOARD_MAX_HEIGHT_PX}px), (max-width: ${exports.ONE_BOARD_MAX_WIDTH_PX}px) and (max-height: 639px)`;
       exports.SHOT_ALERT_MS = 2500;
       exports.OWN_BOARD_EVENT = "cloakfall:own-board";
       var initialBarState = () => ({
@@ -22808,8 +22966,10 @@ var cloakfall = (() => {
       exports.readPlayers = readPlayers;
       var oneBoardCss = (shown) => shown === null ? "" : `@media ${exports.PHONE_MEDIA} {
   main.game > .boards > .player:not(.role-own):not(:nth-child(${shown + 1})) { display: none !important; }
-  main.game > .boards > .player:not(.role-own) > .player-stats > ul,
   main.game > .boards > .player:not(.role-own) > .player-stats > .player-controls { display: none; }
+}
+@media ${exports.NO_FLEET_LIST_MEDIA} {
+  main.game > .boards > .player:not(.role-own) > .player-stats > ul { display: none; }
 }`;
       exports.oneBoardCss = oneBoardCss;
       var statusText = (player) => {
@@ -22836,6 +22996,13 @@ var cloakfall = (() => {
           entry.append(span);
         }
         setText(entry.querySelector(".player-bar-turn"), "firing");
+        const alert = entry.querySelector(".player-bar-alert");
+        const words = document.createElement("span");
+        words.className = "player-bar-alert-text";
+        const pips = document.createElement("span");
+        pips.className = "player-bar-pips";
+        pips.setAttribute("aria-hidden", "true");
+        alert.append(words, pips);
         entry.addEventListener("click", () => player.own ? actions.toggleOwn() : actions.choose(player.index));
         item.append(entry);
         return item;
@@ -22866,6 +23033,37 @@ var cloakfall = (() => {
         return ship.hits >= ship.size ? `Sunk: ${ship.name}` : `Hit: ${ship.name} ${ship.hits}/${ship.size}`;
       };
       exports.shotAlertText = shotAlertText;
+      var ownShotAlert = (alert) => {
+        const ship = alert?.result === "hit" ? alert.ship : void 0;
+        if (!ship) {
+          return {
+            text: (0, exports.shotAlertText)(alert),
+            hits: 0,
+            size: 0
+          };
+        }
+        return {
+          text: ship.hits >= ship.size ? `Sunk: ${ship.name}` : ship.name,
+          hits: ship.hits,
+          size: ship.size
+        };
+      };
+      exports.ownShotAlert = ownShotAlert;
+      var setPips = (pips, hits, size) => {
+        const key = `${hits}/${size}`;
+        if (pips.dataset.key === key) {
+          return;
+        }
+        pips.dataset.key = key;
+        pips.classList.toggle("is-sunk", size > 0 && hits >= size);
+        pips.replaceChildren(...Array.from({
+          length: size
+        }, (_, i) => {
+          const pip = document.createElement("span");
+          pip.className = i < hits ? "player-bar-pip is-hit" : "player-bar-pip";
+          return pip;
+        }));
+      };
       var ownShotAnnouncement = (alert) => {
         if (alert.result === "miss") {
           return "A shot missed your fleet";
@@ -22884,7 +23082,14 @@ var cloakfall = (() => {
         const [name, status, turn, alertText] = Array.from(entry.children);
         entry.classList.toggle("was-hit", alert?.result === "hit");
         entry.classList.toggle("was-missed", alert?.result === "miss");
-        setText(alertText, (0, exports.shotAlertText)(alert));
+        const [alertWords, alertPips] = Array.from(alertText.children);
+        if (player.own) {
+          const own = (0, exports.ownShotAlert)(alert);
+          setText(alertWords, own.text);
+          setPips(alertPips, own.hits, own.size);
+        } else {
+          setText(alertWords, (0, exports.shotAlertText)(alert));
+        }
         if (entry.style.getPropertyValue("--player-colour") !== player.colour) {
           entry.style.setProperty("--player-colour", player.colour);
         }
@@ -22902,7 +23107,8 @@ var cloakfall = (() => {
           setAttribute(entry, "aria-pressed", String(player.index === shown));
         }
       };
-      var renderBar = (list, players, shown, ownOpen, actions, alerts = /* @__PURE__ */ new Map()) => {
+      var renderBar = (list, seated, shown, ownOpen, actions, alerts = /* @__PURE__ */ new Map()) => {
+        const players = [...seated.filter((player) => player.own), ...seated.filter((player) => !player.own)];
         const items = Array.from(list.children);
         const same = items.length === players.length && players.every((player, i) => items[i].dataset.index === String(player.index) && items[i].dataset.own === String(player.own));
         if (!same) {
@@ -23459,6 +23665,53 @@ var cloakfall = (() => {
     }
   });
 
+  // dist/setup/randomNames.js
+  var require_randomNames = __commonJS({
+    "dist/setup/randomNames.js"(exports) {
+      "use strict";
+      init_process();
+      Object.defineProperty(exports, "__esModule", {
+        value: true
+      });
+      exports.rememberPlayerName = exports.defaultPlayerName = exports.randomLobbyName = exports.randomPlayerName = exports.NAME_KEY = void 0;
+      var ADJECTIVES = ["Silent", "Cosmic", "Stellar", "Lunar", "Solar", "Rogue", "Hidden", "Swift", "Crimson", "Frozen", "Distant", "Bright", "Shadow", "Quantum", "Orbital", "Galactic", "Wandering", "Radiant", "Phantom", "Iron"];
+      var NOUNS = ["Comet", "Nova", "Pulsar", "Quasar", "Meteor", "Orbit", "Nebula", "Voyager", "Falcon", "Ranger", "Pilot", "Captain", "Drifter", "Specter", "Raven", "Wolf", "Star", "Eclipse", "Horizon", "Asteroid"];
+      var LOBBY_PREFIXES = ["Nebula", "Orion", "Andromeda", "Asteroid", "Galaxy", "Starlight", "Cosmos", "Eclipse", "Comet", "Supernova", "Meteor", "Saturn", "Jupiter", "Mars", "Lunar", "Solar", "Deep Space", "Black Hole", "Stardust", "Zenith"];
+      var LOBBY_PLACES = ["Lounge", "Battle", "Zone", "Station", "Outpost", "Arena", "Hangar", "Base", "Harbor", "Sector"];
+      exports.NAME_KEY = "cloakfall-name";
+      var pick = (list, random) => list[Math.floor(random() * list.length)];
+      var randomPlayerName = (random = Math.random) => `${pick(ADJECTIVES, random)} ${pick(NOUNS, random)}`;
+      exports.randomPlayerName = randomPlayerName;
+      var randomLobbyName = (random = Math.random) => `${pick(LOBBY_PREFIXES, random)} ${pick(LOBBY_PLACES, random)}`;
+      exports.randomLobbyName = randomLobbyName;
+      var storage = () => {
+        try {
+          return globalThis.localStorage ?? null;
+        } catch {
+          return null;
+        }
+      };
+      var defaultPlayerName = (store = storage(), random = Math.random) => {
+        try {
+          const saved = store?.getItem(exports.NAME_KEY)?.trim();
+          if (saved) {
+            return saved;
+          }
+        } catch {
+        }
+        return (0, exports.randomPlayerName)(random);
+      };
+      exports.defaultPlayerName = defaultPlayerName;
+      var rememberPlayerName = (name, store = storage()) => {
+        try {
+          store?.setItem(exports.NAME_KEY, name);
+        } catch {
+        }
+      };
+      exports.rememberPlayerName = rememberPlayerName;
+    }
+  });
+
   // dist/setup/remoteListener.js
   var require_remoteListener = __commonJS({
     "dist/setup/remoteListener.js"(exports) {
@@ -23482,13 +23735,43 @@ var cloakfall = (() => {
       var si_funciona_1 = require_main();
       var track_1 = require_track();
       var wakeLock_1 = require_wakeLock();
+      var randomNames_1 = require_randomNames();
       var lastRoomState = null;
       var getLastRoomState = () => lastRoomState;
       exports.getLastRoomState = getLastRoomState;
       var pendingJoinCode = null;
       var showSubPanel = (entry, which) => {
         const panels = ["remote-choice", "remote-host-form", "remote-code-entry", "remote-join-confirm"];
+        const shown = treeloom_1.default.getChildrenByClass(which, entry)[0];
+        shown?.element?.querySelectorAll?.("input.random-name").forEach((input) => fillName(input));
         panels.forEach((panel) => (0, showLobby_1.show)(treeloom_1.default.getChildrenByClass(panel, entry)[0], panel === which));
+      };
+      var randomNameFor = (input) => input.dataset.kind === "lobby" ? (0, randomNames_1.randomLobbyName)() : (0, randomNames_1.randomPlayerName)();
+      var fillName = (input) => {
+        if (!input.value.trim()) {
+          input.value = input.dataset.kind === "lobby" ? (0, randomNames_1.randomLobbyName)() : (0, randomNames_1.defaultPlayerName)();
+        }
+      };
+      var nameFieldControl = (e) => {
+        const target = e.target;
+        if (e.type === "focus" && target instanceof HTMLInputElement) {
+          target.select();
+          return true;
+        }
+        const field = target.dataset?.field;
+        const input = field ? target.ownerDocument.getElementById(field) : null;
+        if (!input) {
+          return false;
+        }
+        if (target.classList.contains("name-dice")) {
+          input.value = randomNameFor(input);
+        } else if (target.classList.contains("name-clear")) {
+          input.value = "";
+          input.focus();
+        } else {
+          return false;
+        }
+        return true;
       };
       var peekAndConfirm = async (entry, roomCode) => {
         treeloom_1.default.getChildrenByName("remote-code", entry)[0].element.value = roomCode;
@@ -23614,6 +23897,9 @@ var cloakfall = (() => {
       };
       exports.enterWaitingRoom = enterWaitingRoom;
       var remoteListener = async (e, target) => {
+        if (nameFieldControl(e)) {
+          return;
+        }
         const className = e.target.className;
         const menu = treeloom_1.default.getChildrenByClass("main-menu", treeloom_1.default.getTopParentItem(target).body)[0];
         const entry = treeloom_1.default.getChildrenByClass("remote-entry", menu)[0];
@@ -23672,6 +23958,7 @@ var cloakfall = (() => {
             });
             return;
           }
+          (0, randomNames_1.rememberPlayerName)(name);
           (0, track_1.track)("online-host", "Online: room created");
           (0, exports.enterWaitingRoom)(menu, result);
           return;
@@ -23695,6 +23982,7 @@ var cloakfall = (() => {
             return;
           }
           pendingJoinCode = null;
+          (0, randomNames_1.rememberPlayerName)(name);
           (0, track_1.track)("online-join", "Online: joined a room");
           (0, exports.enterWaitingRoom)(menu, result);
           return;

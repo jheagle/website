@@ -23,6 +23,7 @@
   cursor: pointer;
   display: inline-block;
   position: relative;
+  container-type: size;
 }
 .matrix .layer .row .column[data-shot]::after {
   content: "";
@@ -35,6 +36,25 @@
 }
 .matrix .layer .row .column[data-shot=miss]::after {
   background: radial-gradient(circle, #e3e7f2 0, #e3e7f2 16%, transparent 19%);
+}
+.matrix .layer .row .column[data-shot=hit][data-ship-initial]::after {
+  content: attr(data-ship-initial);
+  background: none;
+  color: #3b1600;
+  font-weight: 800;
+  font-size: clamp(1rem, 3.6vw, 2.1rem);
+  font-size: 60cqmin;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.matrix .layer .row .column[data-shot=hit][data-sunk=true] {
+  background-color: #7a3410 !important;
+}
+.matrix .layer .row .column[data-shot=hit][data-sunk=true]::after {
+  color: #fff1e6;
+  background: linear-gradient(45deg, transparent 46%, rgba(20, 8, 0, 0.45) 46%, rgba(20, 8, 0, 0.45) 54%, transparent 54%), linear-gradient(-45deg, transparent 46%, rgba(20, 8, 0, 0.45) 46%, rgba(20, 8, 0, 0.45) 54%, transparent 54%);
 }
 .matrix .layer .row .column:hover {
   opacity: 0.7;

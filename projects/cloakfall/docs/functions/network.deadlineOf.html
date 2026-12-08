@@ -14,19 +14,20 @@
 <section class="tsd-panel">
 <ul class="tsd-signatures">
 <li class="">
-<div class="tsd-signature tsd-anchor-link" id="deadlineof"><span class="tsd-kind-call-signature">deadlineOf</span><span class="tsd-signature-symbol">(</span><br/>    <span class="tsd-kind-parameter">redactedBody</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">RedactedBody</span><span class="tsd-signature-symbol">,</span><br/><span class="tsd-signature-symbol">)</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-symbol">{</span> <span class="tsd-kind-property">deadline</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">number</span><span class="tsd-signature-symbol">;</span> <span class="tsd-kind-property">kind</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">DeadlineKind</span> <span class="tsd-signature-symbol">}</span> <span class="tsd-signature-symbol">|</span> <span class="tsd-signature-type">null</span><a href="#deadlineof" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></div>
+<div class="tsd-signature tsd-anchor-link" id="deadlineof"><span class="tsd-kind-call-signature">deadlineOf</span><span class="tsd-signature-symbol">(</span><br/>    <span class="tsd-kind-parameter">redactedBody</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">RedactedBody</span><span class="tsd-signature-symbol">,</span><br/>    <span class="tsd-kind-parameter">now</span><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">number</span><span class="tsd-signature-symbol">,</span><br/><span class="tsd-signature-symbol">)</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-symbol">{</span> <span class="tsd-kind-property">deadline</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">number</span><span class="tsd-signature-symbol">;</span> <span class="tsd-kind-property">kind</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">DeadlineKind</span> <span class="tsd-signature-symbol">}</span> <span class="tsd-signature-symbol">|</span> <span class="tsd-signature-type">null</span><a href="#deadlineof" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></div>
 <div class="tsd-description">
 <div class="tsd-comment tsd-typography"><p>Whichever deadline a pushed body actually carries right now, placement or turn - an empty string (the
 lingering, no-longer-relevant state left behind once that phase ends) is falsy, same as it being absent
-altogether, so both read the same way here.</p>
+altogether, so both read the same way here. On this device's clock (localDeadline).</p>
 </div>
 <div class="tsd-parameters">
 <h4 class="tsd-parameters-title">Parameters</h4>
 <ul class="tsd-parameter-list">
-<li><span><span class="tsd-kind-parameter">redactedBody</span>: <span class="tsd-signature-type">RedactedBody</span></span></li></ul></div>
+<li><span><span class="tsd-kind-parameter">redactedBody</span>: <span class="tsd-signature-type">RedactedBody</span></span></li>
+<li><span><span class="tsd-kind-parameter">now</span>: <span class="tsd-signature-type">number</span><span class="tsd-signature-symbol"> = ...</span></span></li></ul></div>
 <h4 class="tsd-returns-title">Returns <span class="tsd-signature-symbol">{</span> <span class="tsd-kind-property">deadline</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">number</span><span class="tsd-signature-symbol">;</span> <span class="tsd-kind-property">kind</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">DeadlineKind</span> <span class="tsd-signature-symbol">}</span> <span class="tsd-signature-symbol">|</span> <span class="tsd-signature-type">null</span></h4><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/jheagle/cloakfall/blob/ed9f2b015ccc789dd55114e507720d4742c5ea70/src/network/remoteGame.ts#L32">src/network/remoteGame.ts:32</a></li></ul></aside></div></li></ul></section></div>
+<li>Defined in <a href="https://github.com/jheagle/cloakfall/blob/078aa65d690bae672af6a166485caccb2ecd03c9/src/network/remoteGame.ts#L41">src/network/remoteGame.ts:41</a></li></ul></aside></div></li></ul></section></div>
 <div class="col-sidebar">
 <div class="page-menu">
 <div class="tsd-navigation settings">
