@@ -72,6 +72,20 @@
   background-color: #555;
   cursor: not-allowed;
 }
+.placement .placement-randomise, .placement .placement-clear, .placement .remote-placement-randomise, .placement .remote-placement-clear, .remote-ordering .placement-randomise, .remote-ordering .placement-clear, .remote-ordering .remote-placement-randomise, .remote-ordering .remote-placement-clear, .remote-placement-panel .placement-randomise, .remote-placement-panel .placement-clear, .remote-placement-panel .remote-placement-randomise, .remote-placement-panel .remote-placement-clear {
+  background-color: transparent;
+  color: white;
+  border: 0.2rem solid #888;
+}
+.placement .placement-randomise:hover:not(:disabled), .placement .placement-clear:hover:not(:disabled), .placement .remote-placement-randomise:hover:not(:disabled), .placement .remote-placement-clear:hover:not(:disabled), .remote-ordering .placement-randomise:hover:not(:disabled), .remote-ordering .placement-clear:hover:not(:disabled), .remote-ordering .remote-placement-randomise:hover:not(:disabled), .remote-ordering .remote-placement-clear:hover:not(:disabled), .remote-placement-panel .placement-randomise:hover:not(:disabled), .remote-placement-panel .placement-clear:hover:not(:disabled), .remote-placement-panel .remote-placement-randomise:hover:not(:disabled), .remote-placement-panel .remote-placement-clear:hover:not(:disabled) {
+  color: #8f8;
+  border-color: #8f8;
+}
+.placement .placement-randomise:disabled, .placement .placement-clear:disabled, .placement .remote-placement-randomise:disabled, .placement .remote-placement-clear:disabled, .remote-ordering .placement-randomise:disabled, .remote-ordering .placement-clear:disabled, .remote-ordering .remote-placement-randomise:disabled, .remote-ordering .remote-placement-clear:disabled, .remote-placement-panel .placement-randomise:disabled, .remote-placement-panel .placement-clear:disabled, .remote-placement-panel .remote-placement-randomise:disabled, .remote-placement-panel .remote-placement-clear:disabled {
+  color: #777;
+  background-color: transparent;
+  border-color: #555;
+}
 
 .remote-placement-panel {
   position: static;
@@ -219,4 +233,34 @@
 .player-stats ul {
   text-align: left;
   margin: 0;
+}
+.player-stats ul .ship-line {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+.player-stats ul .ship-line.is-sunk {
+  opacity: 0.6;
+}
+.player-stats ul .ship-line.is-sunk strong {
+  text-decoration: line-through;
+}
+.player-stats ul .ship-line.is-sunk .ship-pips {
+  background: linear-gradient(transparent calc(50% - 1px), currentColor calc(50% - 1px), currentColor calc(50% + 1px), transparent calc(50% + 1px));
+}
+.player-stats ul .ship-pips {
+  display: inline-flex;
+  gap: 0.25rem;
+  padding: 0.2rem 0;
+}
+.player-stats ul .ship-pip {
+  width: 0.9rem;
+  height: 0.9rem;
+  border: 2px solid currentColor;
+  border-radius: 2px;
+}
+.player-stats ul .ship-pip.is-hit {
+  border-color: #ff8a3d;
+  background-color: #ff8a3d;
+  background-image: linear-gradient(45deg, transparent 40%, #3b1600 40%, #3b1600 60%, transparent 60%), linear-gradient(-45deg, transparent 40%, #3b1600 40%, #3b1600 60%, transparent 60%);
 }
