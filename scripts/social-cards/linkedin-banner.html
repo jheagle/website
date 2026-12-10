@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<!-- The LinkedIn profile banner at /assets/img/social/linkedin-banner.png (1584x396; LinkedIn's profile photo covers the
+     lower left, so keep the left third free of text). Re-render after a change, from the repo root:
+     google-chrome --headless --hide-scrollbars --allow-file-access-from-files --virtual-time-budget=5000 --window-size=1584,396 --screenshot=assets/img/social/linkedin-banner.png scripts/social-cards/linkedin-banner.html -->
+<html><head><meta charset="utf-8"><meta name="robots" content="noindex"><style>
+@font-face{font-family:Lexend;src:url(../../browser/fonts/lexend-latin-wght-normal.woff2) format('woff2');font-weight:100 900}
+@font-face{font-family:Atkinson;src:url(../../browser/fonts/atkinson-hyperlegible-next-latin-wght-normal.woff2) format('woff2');font-weight:200 800}
+html,body{margin:0;width:1584px;height:396px;background:linear-gradient(90deg,#34323f,#3a3847 50%,#1b2440);overflow:hidden;font-family:Atkinson,sans-serif;color:#fbfbfe}
+.runwrap{position:absolute;left:0;top:0;width:640px;height:396px;-webkit-mask-image:linear-gradient(to right,#000 0,#000 62%,transparent 100%)}
+.run{position:absolute;inset:0;background:url(../../assets/img/hobbies/fitness/running/2025-nanjing-wall-run.jpg) right -231px top -290px/auto 760px no-repeat;transform:scaleX(-1);filter:saturate(1) brightness(1.05)}
+.runwrap::after{content:"";position:absolute;inset:0;background:linear-gradient(to right,rgba(52,50,63,0),rgba(52,50,63,0) 55%,rgba(52,50,63,.7))}
+.game{position:absolute;right:0;top:0;width:600px;height:396px;background:#1b2440 url(cloakfall-game.png) -360px -62px/1300px auto no-repeat;
+ -webkit-mask-image:linear-gradient(to right,transparent 0,#000 28%,#000 100%);filter:brightness(1.25) saturate(1.1)}
+.text{position:absolute;left:600px;width:420px;top:0;height:396px;display:flex;flex-direction:column;justify-content:center;text-align:center}
+.bar{width:64px;height:5px;background:oklch(74% .238 322.16);margin:0 auto 22px;border-radius:3px}
+.l1{font-family:Lexend;font-size:26px;margin:0 0 12px;letter-spacing:-.01em}
+.l2{font-size:21px;color:#e2e2e6;margin:0 0 18px;line-height:1.4}
+.l3{font-family:Lexend;font-size:22px;color:#00cadb}
+</style></head><body>
+<div class="runwrap"><div class="run"></div></div><div class="game"></div>
+<div class="text"><div class="bar"></div><p class="l1">Architecture, refactoring and shared tooling</p><p class="l2">TypeScript · Node.js · Vue · PHP/Laravel<br>13 open-source packages on npm</p><div class="l3">joshuaheagle.com</div></div>
+</body></html>
