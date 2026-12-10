@@ -54,6 +54,25 @@ describe('sitemap', () => {
     pages.forEach(page => expect({ url: page.url, canonical: page.canonical }).toEqual({ url: page.url, canonical: page.url }))
   })
 
+  test('every listed page has a link preview: title, description, its own URL, and an image that exists', () => {
+    const meta = (html, key) => {
+      const tag = html.match(new RegExp(`<meta (?:property|name)=(['"])${key}\\1 content=(['"])(.*?)\\2>`))
+      return tag ? tag[3] : null
+    }
+    sitemapPages(rootDir).forEach(page => {
+      const html = fs.readFileSync(page.file, 'utf8')
+      const image = meta(html, 'og:image') || ''
+      expect({
+        url: page.url,
+        title: Boolean(meta(html, 'og:title')),
+        description: Boolean(meta(html, 'og:description')),
+        ogUrl: meta(html, 'og:url'),
+        card: meta(html, 'twitter:card'),
+        imageExists: image.startsWith('https://joshuaheagle.com/') && fs.existsSync(path.join(rootDir, image.slice('https://joshuaheagle.com/'.length)))
+      }).toEqual({ url: page.url, title: true, description: true, ogUrl: page.url, card: 'summary_large_image', imageExists: true })
+    })
+  })
+
   test('robots.txt lets crawlers in and points at the sitemap', () => {
     const robots = fs.readFileSync(path.join(rootDir, 'robots.txt'), 'utf8')
     expect(robots).toMatch(/^User-agent: \*$/m)
