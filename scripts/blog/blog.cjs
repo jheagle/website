@@ -132,6 +132,22 @@ const readPosts = async databasePath => {
  */
 const readableDate = date => new Date(`${date}T12:00:00Z`).toLocaleDateString('en-CA', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })
 
+/** The site's own link preview card (WEBS-7), for pages and posts with no image of their own. */
+const SITE_CARD = {
+  url: 'https://joshuaheagle.com/assets/img/social/joshuaheagle.png',
+  alt: 'Joshua Heagle, Full-Stack Engineer: architecture, refactoring and shared tooling; 13 open-source packages on npm'
+}
+
+/** The sharing image's tags: the post's own image, or the site card with its size and alt text. */
+const imageTags = image => image
+  ? `
+    <meta property='og:image' content='${escapeHtml(image)}'>`
+  : `
+    <meta property='og:image' content='${SITE_CARD.url}'>
+    <meta property='og:image:width' content='1200'>
+    <meta property='og:image:height' content='630'>
+    <meta property='og:image:alt' content='${escapeHtml(SITE_CARD.alt)}'>`
+
 /** The <head> every blog page shares, with the sharing tags. */
 const head = ({ title, description, canonical, image, type = 'website', published }) => `<!DOCTYPE html>
 <html lang='en-CA'>
@@ -146,11 +162,10 @@ const head = ({ title, description, canonical, image, type = 'website', publishe
     <meta property='og:title' content='${escapeHtml(title)}'>
     <meta property='og:description' content='${escapeHtml(description)}'>
     <meta property='og:url' content='${escapeHtml(canonical)}'>
-    <meta property='og:site_name' content='Joshua Heagle'>${image ? `
-    <meta property='og:image' content='${escapeHtml(image)}'>` : ''}${published ? `
+    <meta property='og:site_name' content='Joshua Heagle'>${imageTags(image)}${published ? `
     <meta property='article:published_time' content='${published}'>
     <meta name='author' content='Joshua Heagle'>` : ''}
-    <meta name='twitter:card' content='${image ? 'summary_large_image' : 'summary'}'>
+    <meta name='twitter:card' content='summary_large_image'>
     <link rel='icon' href='/favicon.ico' sizes='32x32'>
     <link rel='icon' href='/icon.svg' type='image/svg+xml'>
     <link rel='apple-touch-icon' href='/apple-touch-icon.png'>

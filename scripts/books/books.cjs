@@ -362,7 +362,11 @@ ${tags.map(tag => `            <button type='button' class='${chipClasses}' data
     <meta property='og:description' content='${escapeHtml(description)}'>
     <meta property='og:url' content='${canonical}'>
     <meta property='og:site_name' content='Joshua Heagle'>
-    <meta name='twitter:card' content='summary'>
+    <meta property='og:image' content='https://joshuaheagle.com/assets/img/social/joshuaheagle.png'>
+    <meta property='og:image:width' content='1200'>
+    <meta property='og:image:height' content='630'>
+    <meta property='og:image:alt' content='Joshua Heagle, Full-Stack Engineer: architecture, refactoring and shared tooling; 13 open-source packages on npm'>
+    <meta name='twitter:card' content='summary_large_image'>
     <link rel='icon' href='/favicon.ico' sizes='32x32'>
     <link rel='icon' href='/icon.svg' type='image/svg+xml'>
     <link rel='apple-touch-icon' href='/apple-touch-icon.png'>
