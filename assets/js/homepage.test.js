@@ -111,8 +111,8 @@ describe('index.html', () => {
   })
 
   test('every video has a poster frame that exists (browsers other than Firefox show a black box without one)', () => {
+    // There may be none: the fitness videos moved to evanget.fit
     const videos = [...document.body.querySelectorAll('video')]
-    expect(videos.length).toBeGreaterThan(0)
     videos.forEach(video => {
       const poster = video.getAttribute('poster')
       expect({ src: video.getAttribute('src'), poster: Boolean(poster) }).toEqual({ src: video.getAttribute('src'), poster: true })
