@@ -34,6 +34,8 @@ packDatabase) when it has one that matches the record, instead of reading each e
 <p>fetchOptions (default none) is passed to every fetch() a browser read makes, as fetch's second argument: for example
 { cache: 'no-cache' }, so a page whose data a local server writes always checks for a newer file instead of reading
 one from the browser's cache. Not used in Node.</p>
+<p>timezone (default: the machine's) is the IANA timezone, such as 'America/Toronto' or 'UTC', that decides which date
+<code>default today</code> is. A timestamp is a moment in UTC, so it doesn't depend on this.</p>
 <p>Changing databasePath while calls are still running or queued throws (see trackDatabaseCall): await them first.</p>
 </div>
 <div class="tsd-parameters">
@@ -47,9 +49,12 @@ one from the browser's cache. Not used in Node.</p>
 </div>
 <div class="tsd-tag-throws">
 <h4 class="tsd-anchor-link" id="throws-1">Throws<a href="#throws-1" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h4><p>When format is neither 'compact' nor 'pretty'.</p>
+</div>
+<div class="tsd-tag-throws">
+<h4 class="tsd-anchor-link" id="throws-2">Throws<a href="#throws-2" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h4><p>When timezone isn't one this machine knows.</p>
 </div></div><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/jheagle/json-fs-query/blob/main/src/data/utilities/config.ts#L120">src/data/utilities/config.ts:120</a></li></ul></aside></div></li></ul></section></div>
+<li>Defined in <a href="https://github.com/jheagle/json-fs-query/blob/main/src/data/utilities/config.ts#L126">src/data/utilities/config.ts:126</a></li></ul></aside></div></li></ul></section></div>
 <div class="col-sidebar">
 <div class="page-menu">
 <div class="tsd-navigation settings">
