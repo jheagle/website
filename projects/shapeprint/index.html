@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en-CA">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width">
+    <title>shapeprint | Joshua Heagle</title>
+    <link rel="canonical" href="https://joshuaheagle.com/projects/shapeprint/">
+    <meta name="description" content="Describes the shape of any JavaScript data as a flat list, compares shapes, and turns them into a JSON Schema.">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Joshua Heagle">
+    <meta property="og:title" content="shapeprint | Joshua Heagle">
+    <meta property="og:description" content="Describes the shape of any JavaScript data as a flat list, compares shapes, and turns them into a JSON Schema.">
+    <meta property="og:url" content="https://joshuaheagle.com/projects/shapeprint/">
+    <meta property="og:image" content="https://joshuaheagle.com/assets/img/social/joshuaheagle.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="Joshua Heagle, Full-Stack Engineer: architecture, refactoring and shared tooling; 13 open-source packages on npm">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="icon" href="/favicon.ico" sizes="32x32">
+    <link rel="icon" href="/icon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+    <link rel="preload" href="/browser/fonts/atkinson-hyperlegible-next-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="/browser/fonts/lexend-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="/browser/tailwind/site.css?v=51ad6cc888">
+</head>
+<body class="mx-auto max-w-3xl px-5 pt-6 pb-16 lg:pt-14">
+<main>
+    <a class="mb-5 inline-block font-heading" href="/projects/">&larr; Back to projects</a>
+    <div class="mb-6 border-b border-rule pb-4">
+        <h1 class="m-0 mb-1.5 text-4xl/tight tracking-tight lg:text-5xl">shapeprint</h1>
+        <p class="m-0 text-muted">Describes the shape of any JavaScript data as a flat list, compares shapes, and turns them into a JSON Schema.</p>
+    </div>
+    <nav class="my-5 flex flex-wrap gap-2.5" aria-label="Project links">
+        <a class="rounded-lg bg-accent px-4 py-2 font-heading font-semibold text-background no-underline hover:opacity-90" href="./docs/">Documentation</a>
+        <a class="rounded-lg border border-rule px-4 py-2 font-heading text-foreground no-underline hover:border-accent hover:text-accent" href="https://github.com/jheagle/shapeprint" target="_blank">View on GitHub</a>
+    </nav>
+    <p>Give it an object or a list, and it says what is in there: each key's types, whether it can be null or missing, how
+        often it appears, and what its nested objects look like. Objects that contain themselves work too.</p>
+    <pre class="overflow-x-auto rounded-lg border border-rule bg-foreground/4 p-5 text-sm"><code>npm install shapeprint</code></pre>
+    <pre class="overflow-x-auto rounded-lg border border-rule bg-foreground/4 p-5 text-sm"><code>import { describeObjectMap, toJsonSchema } from 'shapeprint'
+
+const people = describeObjectMap([{ id: 1, name: 'Ada' }, { id: 2 }])
+
+people[1].details[1] // { key: 'name', type: ['string'], optional: true, count: 1, ... }
+
+toJsonSchema(people) // a JSON Schema that the list fits</code></pre>
+</main>
+<script data-goatcounter="https://joshuaheagle.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</body>
+</html>

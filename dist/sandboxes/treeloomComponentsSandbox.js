@@ -9,7 +9,7 @@
  * `<div data-sandbox='treeloom-components'>`, so /projects/ and the treeloom-components page share one sandbox.
  * @module treeloomComponentsSandbox
  */
-import projects from '../data/projectList.js?v=df63405901';
+import projects from '../data/projectList.js?v=03b34a1f8c';
 
 /**
  * The typeahead's choices: this site's projects, by their page's slug.

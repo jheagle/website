@@ -34,6 +34,10 @@ const projects = [{
   href: '/projects/si-funciona/',
   description: 'Dependency-light, fully-typed general-purpose utility functions — try them live on their own page.'
 }, {
+  title: 'shapeprint',
+  href: '/projects/shapeprint/',
+  description: 'Describes the shape of any data, compares shapes, and turns them into a JSON Schema.'
+}, {
   title: 'Collect your stuff (and go)!',
   href: '/projects/collect-your-stuff/',
   description: 'Dependency-light, fully-typed classic collection types — queues, stacks, linked lists — try them live on their own page.'
