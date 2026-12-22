@@ -16,11 +16,13 @@
 <li class="">
 <div class="tsd-signature tsd-anchor-link" id="importregex"><span class="tsd-kind-call-signature">importRegex</span><span class="tsd-signature-symbol">()</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">RegExp</span><a href="#importregex" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></div>
 <div class="tsd-description">
-<div class="tsd-comment tsd-typography"><p>Get the regex for detecting ES6 import statements.</p>
+<div class="tsd-comment tsd-typography"><p>Get the regex for detecting ES6 import statements. export and import must be whole words, so prose such as
+&quot;types exported from <code>index.d.ts</code>&quot; in a comment isn't read as an import, and neither is a JSDoc
+<code>@import {Type} from 'module'</code>.</p>
 </div>
 <h4 class="tsd-returns-title">Returns <span class="tsd-signature-type">RegExp</span></h4><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/jheagle/common-exports/blob/main/src/functions/importRegex.ts#L4">src/functions/importRegex.ts:4</a></li></ul></aside></div></li></ul></section></div>
+<li>Defined in <a href="https://github.com/jheagle/common-exports/blob/main/src/functions/importRegex.ts#L6">src/functions/importRegex.ts:6</a></li></ul></aside></div></li></ul></section></div>
 <div class="col-sidebar">
 <div class="page-menu">
 <div class="tsd-navigation settings">

@@ -16,9 +16,10 @@
 <li class="">
 <div class="tsd-signature tsd-anchor-link" id="maskarrays"><span class="tsd-kind-call-signature">maskArrays</span><span class="tsd-signature-symbol">(</span><span class="tsd-kind-parameter">masked</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">string</span><span class="tsd-signature-symbol">)</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">string</span><a href="#maskarrays" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></div>
 <div class="tsd-description">
-<div class="tsd-comment tsd-typography"><p>Replace every array (outermost brackets only, so a nested array stays inside its parent) with a placeholder holding
-its JSON, so that the find* parsers never have to find where an array ends, and nothing inside one (a <code>.</code>, a <code>]</code>,
-a keyword) can be matched by them. Run it on the output of maskStrings, where no <code>[</code> or <code>]</code> is inside a string.</p>
+<div class="tsd-comment tsd-typography"><p>Replace every array and object literal (outermost brackets only, so a nested one stays inside its parent) with a
+placeholder holding its JSON, so that the find* parsers never have to find where one ends, and nothing inside one (a
+<code>.</code>, a <code>]</code>, a keyword) can be matched by them. Run it on the output of maskStrings, where no bracket is inside a
+string.</p>
 </div>
 <div class="tsd-parameters">
 <h4 class="tsd-parameters-title">Parameters</h4>
@@ -27,10 +28,10 @@ a keyword) can be matched by them. Run it on the output of maskStrings, where no
 <h4 class="tsd-returns-title">Returns <span class="tsd-signature-type">string</span></h4>
 <div class="tsd-comment tsd-typography">
 <div class="tsd-tag-throws">
-<h4 class="tsd-anchor-link" id="throws">Throws<a href="#throws" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h4><p>For an array which is not valid JSON once its strings are put back.</p>
+<h4 class="tsd-anchor-link" id="throws">Throws<a href="#throws" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h4><p>For an array or object which is not valid JSON once its strings are put back.</p>
 </div></div><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/jheagle/json-fs-query/blob/main/src/data/utilities/parsers/maskStrings.ts#L105">src/data/utilities/parsers/maskStrings.ts:105</a></li></ul></aside></div></li></ul></section></div>
+<li>Defined in <a href="https://github.com/jheagle/json-fs-query/blob/main/src/data/utilities/parsers/maskStrings.ts#L106">src/data/utilities/parsers/maskStrings.ts:106</a></li></ul></aside></div></li></ul></section></div>
 <div class="col-sidebar">
 <div class="page-menu">
 <div class="tsd-navigation settings">
