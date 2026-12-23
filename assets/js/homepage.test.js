@@ -102,7 +102,7 @@ describe('index.html', () => {
     ].filter(url => url && url.startsWith('/'))
     expect(local.length).toBeGreaterThan(0)
     local.forEach(url => {
-      // A fragment (/books/#id) points into the page: the file is what has to exist
+      // A fragment (/projects/#id) points into the page: the file is what has to exist
       const file = url.split('#')[0]
       const target = path.join(rootDir, decodeURIComponent(file))
       const resolved = file.endsWith('/') ? path.join(target, 'index.html') : target

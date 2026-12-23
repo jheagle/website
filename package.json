@@ -4,7 +4,7 @@
   "description": "Personal website",
   "main": "gulpfile.js",
   "scripts": {
-    "build": "gulp build && npm run build:fonts && npm run build:vendor && npm run blog:build && npm run books:build && npm run build:css && npm run build:fingerprint",
+    "build": "gulp build && npm run build:fonts && npm run build:vendor && npm run blog:build && npm run build:css && npm run build:fingerprint",
     "dev": "gulp",
     "resolutions": "npx npm-force-resolutions",
     "test": "gulp testFull",
@@ -21,9 +21,7 @@
     "blog:import": "node scripts/blog/blog.cjs import",
     "blog:export": "node scripts/blog/blog.cjs export",
     "blog:build": "node scripts/blog/blog.cjs build && npm run build:sitemap && npm run build:fingerprint",
-    "books:import": "node scripts/books/books.cjs import",
     "media:covers": "node scripts/media/media.cjs covers",
-    "books:build": "node scripts/books/books.cjs build && npm run build:sitemap && npm run build:fingerprint",
     "compare:browsers": "node scripts/compare-browsers.cjs",
     "watch:css": "tailwindcss -i assets/tailwind/site.css -o browser/tailwind/site.css --watch",
     "lint": "gulp lint",
