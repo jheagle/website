@@ -3,11 +3,10 @@
  * holds a file's *reference and metadata*, never the file itself: `key` is the file's path under the media base
  * (`/assets/` today), so moving storage later means changing `mediaBase`, not every row or page.
  *
- *   npm run media:covers   register every book cover in assets/img/books/ (run before books:import)
+ *   npm run media:covers   register every book cover in assets/img/books/
  *
- * Book covers are the first use: assets/img/books/<book id>.webp is registered as `cover-<book id>`, and the books
- * import links a book to its cover through `books.cover_id`. The media database lives apart from the books one
- * because a books import replaces its whole database. A general `media:add` (copy a file in, strip its metadata, read
+ * Book covers are the first use: assets/img/books/<book id>.webp is registered as `cover-<book id>`. Only the homepage's
+ * picks are left here: the full reading list moved to evanget.fit. A general `media:add` (copy a file in, strip its metadata, read
  * its size) and `media:check` come later.
  */
 const fs = require('node:fs')
@@ -85,7 +84,7 @@ const readMedia = async (databasePath = defaults.databasePath) => {
 const main = async ([command]) => {
   if (command === 'covers') {
     const count = await registerCovers()
-    console.log(`media: ${count} book covers registered. Run \`npm run books:import -- <file.csv>\` to link them.`)
+    console.log(`media: ${count} book covers registered.`)
     return
   }
   throw new Error('Usage: node scripts/media/media.cjs covers')
