@@ -23,10 +23,10 @@
 }
 .main-menu-form input[type=submit], .main-menu-form button.remote-choice-host, .main-menu-form button.remote-choice-join, .main-menu-form button.remote-host-submit, .main-menu-form button.remote-code-submit, .main-menu-form button.remote-join-submit, .remote-entry input[type=submit], .remote-entry button.remote-choice-host, .remote-entry button.remote-choice-join, .remote-entry button.remote-host-submit, .remote-entry button.remote-code-submit, .remote-entry button.remote-join-submit, .waiting-room input[type=submit], .waiting-room button.remote-choice-host, .waiting-room button.remote-choice-join, .waiting-room button.remote-host-submit, .waiting-room button.remote-code-submit, .waiting-room button.remote-join-submit {
   font-weight: 700;
-  color: #777;
+  color: #333;
   width: 12rem;
   border: none;
-  border-bottom: 0.4rem solid #777;
+  border-bottom: 0.4rem solid #333;
   background-color: white;
   font-size: 1.6rem;
   cursor: pointer;
@@ -51,9 +51,9 @@
   border: none;
   background-color: white;
   font-weight: 700;
-  color: #777;
+  color: #333;
   width: 12rem;
-  border-bottom: 0.4rem solid #777;
+  border-bottom: 0.4rem solid #333;
 }
 .final-scores input:hover {
   color: green;
