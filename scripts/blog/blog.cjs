@@ -195,7 +195,8 @@ const renderPost = post => {
   const canonical = siteUrl + postPath(post)
   const image = post.image ? (post.image.startsWith('http') ? post.image : siteUrl + post.image) : null
   // The page has its own <h1> (the title), so a leading "# Title" in the body isn't repeated
-  const body = marked.parse(post.body.replace(/^#\s+.*\n+/, ''))
+  // Long code lines scroll sideways on a phone, so code samples take focus: a keyboard can then scroll them too
+  const body = marked.parse(post.body.replace(/^#\s+.*\n+/, '')).replaceAll('<pre>', "<pre tabindex='0'>")
   return `${head({ title: `${post.title} | Joshua Heagle`, description: post.summary, canonical, image, type: 'article', published: post.date })}
 <body class='mx-auto max-w-3xl px-5 pt-6 pb-16 lg:pt-14'>
 <header class='mb-8'>
