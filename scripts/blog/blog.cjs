@@ -225,7 +225,7 @@ ${footer}
 const renderListing = (posts, year, years) => {
   const title = year ? `Blog: ${year}` : 'Blog'
   const canonical = `${siteUrl}/blog/${year ? `${year}/` : ''}`
-  return `${head({ title: `${title} | Joshua Heagle`, description: 'Writing by Joshua Heagle: fitness, gardening, building things, and what I learn along the way.', canonical })}
+  return `${head({ title: `${title} | Joshua Heagle`, description: 'Writing by Joshua Heagle on coding and games, and what I learn building them.', canonical })}
 <body class='mx-auto max-w-3xl px-5 pt-6 pb-16 lg:pt-14'>
 <header class='mb-8'>
     ${year ? back('/blog/', 'Blog') : back('/', 'Joshua Heagle')}
@@ -254,7 +254,7 @@ const renderFeed = posts => `<?xml version="1.0" encoding="UTF-8"?>
     <title>Joshua Heagle: blog</title>
     <link>${siteUrl}/blog/</link>
     <atom:link href="${siteUrl}/blog/feed.xml" rel="self" type="application/rss+xml"/>
-    <description>Writing by Joshua Heagle: fitness, gardening, building things, and what I learn along the way.</description>
+    <description>Writing by Joshua Heagle on coding and games, and what I learn building them.</description>
     <language>en-ca</language>
 ${posts.map(post => `    <item>
         <title>${escapeHtml(post.title)}</title>

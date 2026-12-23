@@ -41,8 +41,8 @@ describe('reader view', () => {
       const hrefs = [...reader.querySelectorAll('a')].map(a => a.getAttribute('href'))
       expect(hrefs).toEqual(expect.arrayContaining([
         'mailto:joshuaheagle@gmail.com',
-        'https://www.instagram.com/evan.get.fit/',
-        'https://www.youtube.com/@EvanGetFit'
+        'https://github.com/jheagle',
+        'https://evanget.fit/'
       ]))
     })
 

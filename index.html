@@ -5,11 +5,11 @@
     <meta name='viewport' content='width=device-width, initial-scale=1'>
     <title>Joshua Heagle | Full-Stack Engineer</title>
     <link rel='canonical' href='https://joshuaheagle.com/'>
-    <meta name='description' content='Joshua Evan Heagle: full-stack engineer in the Greater Toronto Area. Architecture, refactoring and shared tooling, plus running, drawing and gardening.'>
+    <meta name='description' content='Joshua Evan Heagle: full-stack engineer in the Greater Toronto Area. Architecture, refactoring and shared tooling, open-source TypeScript libraries and a multiplayer browser game.'>
     <meta property='og:type' content='website'>
     <meta property='og:site_name' content='Joshua Heagle'>
     <meta property='og:title' content='Joshua Heagle | Full-Stack Engineer'>
-    <meta property='og:description' content='Joshua Evan Heagle: full-stack engineer in the Greater Toronto Area. Architecture, refactoring and shared tooling, plus running, drawing and gardening.'>
+    <meta property='og:description' content='Joshua Evan Heagle: full-stack engineer in the Greater Toronto Area. Architecture, refactoring and shared tooling, open-source TypeScript libraries and a multiplayer browser game.'>
     <meta property='og:url' content='https://joshuaheagle.com/'>
     <meta property='og:image' content='https://joshuaheagle.com/assets/img/social/joshuaheagle.png'>
     <meta property='og:image:width' content='1200'>
@@ -21,7 +21,7 @@
     <link rel='apple-touch-icon' href='/apple-touch-icon.png'>
     <link rel='preload' href='/browser/fonts/atkinson-hyperlegible-next-latin-wght-normal.woff2' as='font' type='font/woff2' crossorigin>
     <link rel='preload' href='/browser/fonts/lexend-latin-wght-normal.woff2' as='font' type='font/woff2' crossorigin>
-    <link rel='stylesheet' href='/browser/tailwind/site.css?v=f6475e8ce2'>
+    <link rel='stylesheet' href='/browser/tailwind/site.css?v=5de89a3e25'>
 </head>
 <body class='mx-auto px-5 pt-6 pb-16 max-w-6xl lg:pt-14'>
 <main>
@@ -31,7 +31,7 @@
     <!-- The static role is the real text. /dist/siteInit.js types the template's lines over it (see assets/js/roleTitles.js);
          readers, ATS and reduced-motion visitors keep the static line. -->
     <p id='role' class='group mt-1.5 mb-0 font-heading text-xl text-muted data-animated:min-h-14 sm:data-animated:min-h-7'><span class='group-data-animated:sr-only'>Full-Stack Engineer</span></p>
-    <template id='role-titles'><span>Full-Stack Engineer</span><span>Architecture &amp; refactoring</span><span>Shared tooling &amp; TypeScript libraries</span><span>Directing AI coding agents</span><span>Runner, artist, gardener</span></template>
+    <template id='role-titles'><span>Full-Stack Engineer</span><span>Architecture &amp; refactoring</span><span>Shared tooling &amp; TypeScript libraries</span><span>Directing AI coding agents</span><span>Browser games &amp; developer tools</span></template>
 </header>
 
 <!-- Pinned to the top; /dist/siteInit.js (siteNav.js) hides it while scrolling down, brings it back when scrolling up, and
@@ -47,9 +47,9 @@
     </div>
     <ul id='site-nav-links' class='m-0 flex list-none flex-col p-0 pb-2 data-closed:hidden md:pb-0 md:flex-row md:flex-wrap md:gap-x-5 md:gap-y-1 md:data-closed:flex'>
             <li><a class='block py-1 data-current:decoration-accent data-current:decoration-2 md:py-0' href='#now'>Now</a></li>
+            <li><a class='block py-1 data-current:decoration-accent data-current:decoration-2 md:py-0' href='#projects'>Projects</a></li>
             <li><a class='block py-1 data-current:decoration-accent data-current:decoration-2 md:py-0' href='#how-i-work'>How I work</a></li>
             <li><a class='block py-1 data-current:decoration-accent data-current:decoration-2 md:py-0' href='#selected-work'>Selected work</a></li>
-            <li><a class='block py-1 data-current:decoration-accent data-current:decoration-2 md:py-0' href='#projects'>Projects</a></li>
             <li><a class='block py-1 data-current:decoration-accent data-current:decoration-2 md:py-0' href='#outside-work'>Outside of work</a></li>
             <li><a class='block py-1 data-current:decoration-accent data-current:decoration-2 md:py-0' href='#experience'>Experience</a></li>
             <li><a class='block py-1 data-current:decoration-accent data-current:decoration-2 md:py-0' href='#lets-chat'>Contact</a></li>
@@ -64,8 +64,8 @@
         </figure>
         <p>
             I'm a full-stack engineer in the Greater Toronto Area. I like finding the system underneath a problem, and
-            I'm the person teammates ask when they need to find where something actually lives in the code. Outside of
-            work I'm a dad of two, I draw, I garden, I fix things myself, and I train for races. Nice to meet you.
+            I'm the person teammates ask when they need to find where something actually lives in the code. On my
+            own time I build open-source libraries, and a multiplayer game on top of them. Nice to meet you.
         </p>
         </div>
     </section>
@@ -86,6 +86,45 @@
             I'm open to new opportunities, whether a full-time role or a contract, where I can do meaningful work and
             keep growing.
         </p>
+        </div>
+    </section>
+
+    <section class='mb-10 border-t border-rule pt-7 lg:grid lg:grid-cols-4 lg:gap-x-12' id='projects'>
+        <h2 class='mt-0 mb-4 text-3xl lg:sticky lg:top-19 lg:self-start lg:text-2xl'>What I build on my own time</h2>
+        <div class='lg:col-span-3 lg:max-w-prose lg:*:first:mt-0'>
+        <p>
+            I maintain a small ecosystem of TypeScript libraries that build on each other: a JSON-to-DOM rendering layer,
+            a matrix/grid layer on top of it, a lightweight DOM implementation for testing, and the shared build and test
+            tooling underneath them all. Cloakfall is the proof that the whole stack works.
+        </p>
+        <figure class='m-0 my-5'>
+            <a class='block' href='/projects/cloakfall/play.html'><img class='block h-auto w-full rounded-lg' src='/assets/img/social/cloakfall.png' width='1200' height='630' loading='lazy' alt='Cloakfall, a multiplayer hidden-fleet game'></a>
+            <figcaption class='mt-1.5 text-sm/snug'>
+                <a href='/projects/cloakfall/'>Cloakfall</a>: a multiplayer, hidden-fleet game built on the whole stack.
+                <a href='/projects/cloakfall/play.html'>Play it</a> &middot;
+                <a href='https://github.com/jheagle/cloakfall'>source</a>
+            </figcaption>
+        </figure>
+        <p>
+            Many of the libraries have a live demo you can change and run in the browser:
+            <a href='/projects/#try'>try them</a>.
+        </p>
+        <ul class='space-y-1.5 pl-5'>
+            <li><a href='/projects/treeloom/'>treeloom</a>: a from-scratch virtual-DOM framework with a composable trait system (<a href='/projects/treeloom/docs/'>docs</a>).</li>
+            <li><a href='/projects/treeloom-matrix/'>treeloom-matrix</a>: grid and matrix geometry helpers, used by Cloakfall's boards.</li>
+            <li><a href='/projects/pseudo-dom/'>Pseudo DOM</a>: a lightweight DOM for testing in Node, on npm, and used to test this site.</li>
+            <li><a href='/projects/si-funciona/'>Sí, funciona</a>: dependency-light, fully typed utility functions.</li>
+            <li><a href='/projects/shapeprint/'>shapeprint</a>: describes the shape of any data, and turns it into a JSON Schema.</li>
+            <li><a href='/projects/collect-your-stuff/'>Collect your stuff (and go)!</a>: classic collection types, such as queues, stacks and linked lists.</li>
+            <li><a href='/projects/json-fs-query/'>JSON Filesystem Query</a>: a query engine that treats a folder of JSON files as a database.</li>
+            <li><a href='/projects/test-filesystem/'>Test Filesystem</a>: set up and tear down temp directories for filesystem tests.</li>
+            <li><a href='/projects/common-exports/'>Common Exports</a>: converts ES Modules to CommonJS for dual-format builds.</li>
+            <li><a href='/projects/js-build-tools/'>js-build-tools</a>: the shared build, test and docs pipeline behind all of the above.</li>
+            <li><a href='/projects/title-switcher/'>Title Switcher</a>: my typing-effect plugin, on npm.</li>
+            <li><a href='/quizzes/'>Quizzes</a>: treeloom-based dynamic forms.</li>
+            <li><a href='/projects/workout-planner/'>Workout Planner</a>: an early, evolving idea for workout tracking.</li>
+        </ul>
+        <p><a href='/projects/'>See all projects &rarr;</a></p>
         </div>
     </section>
 
@@ -160,136 +199,22 @@
         </div>
     </section>
 
-    <section class='mb-10 border-t border-rule pt-7 lg:grid lg:grid-cols-4 lg:gap-x-12' id='projects'>
-        <h2 class='mt-0 mb-4 text-3xl lg:sticky lg:top-19 lg:self-start lg:text-2xl'>What I build on my own time</h2>
-        <div class='lg:col-span-3 lg:max-w-prose lg:*:first:mt-0'>
-        <p>
-            I maintain a small ecosystem of TypeScript libraries that build on each other: a JSON-to-DOM rendering layer,
-            a matrix/grid layer on top of it, a lightweight DOM implementation for testing, and the shared build and test
-            tooling underneath them all. Cloakfall is the proof that the whole stack works.
-        </p>
-        <ul class='space-y-1.5 pl-5'>
-            <li>
-                <a href='/projects/cloakfall/'>Cloakfall</a>: a multiplayer, hidden-fleet game built on the whole stack.
-                <a href='/projects/cloakfall/play.html'>Play it</a> &middot;
-                <a href='https://github.com/jheagle/cloakfall'>source</a>
-            </li>
-            <li><a href='/projects/treeloom/'>treeloom</a>: a from-scratch virtual-DOM framework with a composable trait system (<a href='/projects/treeloom/docs/'>docs</a>).</li>
-            <li><a href='/projects/treeloom-matrix/'>treeloom-matrix</a>: grid and matrix geometry helpers, used by Cloakfall's boards.</li>
-            <li><a href='/projects/pseudo-dom/'>Pseudo DOM</a>: a lightweight DOM for testing in Node, on npm, and used to test this site.</li>
-            <li><a href='/projects/si-funciona/'>Sí, funciona</a>: dependency-light, fully typed utility functions.</li>
-            <li><a href='/projects/shapeprint/'>shapeprint</a>: describes the shape of any data, and turns it into a JSON Schema.</li>
-            <li><a href='/projects/collect-your-stuff/'>Collect your stuff (and go)!</a>: classic collection types, such as queues, stacks and linked lists.</li>
-            <li><a href='/projects/json-fs-query/'>JSON Filesystem Query</a>: a query engine that treats a folder of JSON files as a database.</li>
-            <li><a href='/projects/test-filesystem/'>Test Filesystem</a>: set up and tear down temp directories for filesystem tests.</li>
-            <li><a href='/projects/common-exports/'>Common Exports</a>: converts ES Modules to CommonJS for dual-format builds.</li>
-            <li><a href='/projects/js-build-tools/'>js-build-tools</a>: the shared build, test and docs pipeline behind all of the above.</li>
-            <li><a href='/projects/title-switcher/'>Title Switcher</a>: my typing-effect plugin, on npm.</li>
-            <li><a href='/quizzes/'>Quizzes</a>: treeloom-based dynamic forms.</li>
-            <li><a href='/projects/workout-planner/'>Workout Planner</a>: an early, evolving idea for workout tracking.</li>
-        </ul>
-        <p><a href='/projects/'>See all projects &rarr;</a></p>
-        </div>
-    </section>
-
     <section class='mb-10 border-t border-rule pt-7 lg:grid lg:grid-cols-4 lg:gap-x-12' id='outside-work'>
         <h2 class='mt-0 mb-4 text-3xl lg:sticky lg:top-19 lg:self-start lg:text-2xl'>Outside of work</h2>
         <div class='lg:col-span-3 lg:max-w-prose lg:*:first:mt-0'>
 
-        <h3 class='mt-8 mb-2 text-xl'>Fitness</h3>
         <p>
-            I lift, run and swim. Since an appendicitis put me in hospital in late 2023, I've run a 1:45:01 half marathon,
-            run 40&nbsp;km for my 40th birthday, and finished my first try-a-tri.
+            I'm a dad of two. I run, lift, draw, garden and fix things myself: I've wired an EV charger, which passed
+            inspection, and reupholstered our kitchen chairs. There's more,
+            including <a href='https://evanget.fit/books/'>what I'm reading</a>, on my personal site,
+            <a href='https://evanget.fit/'>evanget.fit</a>.
         </p>
-        <p>
-            The rest is on my fitness site, <a href='https://evanget.fit/'>evanget.fit</a>: how I train, what I'm chasing,
-            and the full story, <a href='https://evanget.fit/posts/from-a-checkup-to-a-half-marathon/'>From a checkup to a
-            half marathon</a>.
-        </p>
-        <figure class='m-0 my-5 w-min'>
-            <img class='block h-64 w-auto max-w-none object-contain' src='/assets/img/hobbies/fitness/running/2025-toronto-half-marathon.jpg' srcset='/assets/img/hobbies/fitness/running/2025-toronto-half-marathon-480w.jpg 480w, /assets/img/hobbies/fitness/running/2025-toronto-half-marathon-960w.jpg 960w, /assets/img/hobbies/fitness/running/2025-toronto-half-marathon.jpg 1205w' sizes='193px' width='1205' height='1600' loading='lazy' alt='Joshua at the finish-photo booth of the 2025 Toronto half marathon, the clock reading 1:45:01'>
-            <figcaption class='mt-1.5 text-sm/snug'>Toronto half marathon, May 2025: 1:45:01.</figcaption>
-        </figure>
-        <h3 class='mt-8 mb-2 text-xl'>Drawing</h3>
-        <p>
-            I've drawn since my teens. These days, prompts from <cite>642 Things to Draw</cite> keep me going, plus the
-            occasional commission from my son (an LA Knight portrait for his friend's birthday card).
-        </p>
-        <figure class='m-0 my-5 flex snap-x snap-mandatory gap-4 overflow-x-auto pb-2 md:flex-wrap md:overflow-visible' tabindex='0' aria-label='Drawings'>
-        <figure class='m-0 w-min flex-none snap-start'>
-            <img class='block h-64 w-auto max-w-none object-contain' src='/assets/img/art/sketch-la-knight.jpg' srcset='/assets/img/art/sketch-la-knight-480w.jpg 480w, /assets/img/art/sketch-la-knight-960w.jpg 960w, /assets/img/art/sketch-la-knight.jpg 1000w' sizes='213px' width='1000' height='1200' loading='lazy' alt='Pencil portrait of the wrestler LA Knight'>
-            <figcaption class='mt-1.5 text-sm/snug'>LA Knight, drawn for a birthday card.</figcaption>
-        </figure>
-        <figure class='m-0 w-min flex-none snap-start'>
-            <img class='block h-64 w-auto max-w-none object-contain' src='/assets/img/art/ideas-anchor-skunk-chair.jpg' srcset='/assets/img/art/ideas-anchor-skunk-chair-480w.jpg 480w, /assets/img/art/ideas-anchor-skunk-chair.jpg 852w' sizes='203px' width='852' height='1072' loading='lazy' alt='A sketchbook page of four pencil drawings: an anchor, a skunk, a desk chair and Van Gogh&#39;s ear'>
-            <figcaption class='mt-1.5 text-sm/snug'>Four prompts from <cite>642 Things to Draw</cite>: an anchor, a skunk, a desk chair and Van Gogh's ear.</figcaption>
-        </figure>
-        <figure class='m-0 w-min flex-none snap-start'>
-            <img class='block h-64 w-auto max-w-none object-contain' src='/assets/img/art/frog-eye-zipper-eyelid.jpg' srcset='/assets/img/art/frog-eye-zipper-eyelid-480w.jpg 480w, /assets/img/art/frog-eye-zipper-eyelid-960w.jpg 960w, /assets/img/art/frog-eye-zipper-eyelid.jpg 1076w' sizes='266px' width='1076' height='1036' loading='lazy' alt='An enlarged drawing of a frog&#39;s eye, with a zipper drawn around it as an eyelid'>
-            <figcaption class='mt-1.5 text-sm/snug'>An abstraction of an enlarged frog's eye, with a zipper added as an eyelid. I was 15.</figcaption>
-        </figure>
-        </figure>
-
-        <h3 class='mt-8 mb-2 text-xl'>Gardening</h3>
-        <p>
-            I replaced almost all of my lawn with white clover, wildflowers and native plants. They're better for
-            pollinators and the environment, and far less work and money to keep up than grass.
-        </p>
-        <figure class='m-0 my-5 flex snap-x snap-mandatory gap-4 overflow-x-auto pb-2 md:flex-wrap md:overflow-visible' tabindex='0' aria-label='Garden photos'>
-        <figure class='m-0 w-min flex-none snap-start'>
-            <img class='block h-64 w-auto max-w-none object-contain' src='/assets/img/hobbies/garden/garden-front-wildflowers.jpg' srcset='/assets/img/hobbies/garden/garden-front-wildflowers-480w.jpg 480w, /assets/img/hobbies/garden/garden-front-wildflowers.jpg 945w' sizes='252px' width='945' height='960' loading='lazy' alt='A bed of wildflowers in full bloom'>
-            <figcaption class='mt-1.5 text-sm/snug'>Wildflowers where the lawn used to be.</figcaption>
-        </figure>
-        <figure class='m-0 w-min flex-none snap-start'>
-            <img class='block h-64 w-auto max-w-none object-contain' src='/assets/img/hobbies/garden/garden-clover-replace-grass.jpg' srcset='/assets/img/hobbies/garden/garden-clover-replace-grass-480w.jpg 480w, /assets/img/hobbies/garden/garden-clover-replace-grass-960w.jpg 960w, /assets/img/hobbies/garden/garden-clover-replace-grass.jpg 1205w' sizes='193px' width='1205' height='1600' loading='lazy' alt='White clover growing in place of grass, beside a stone path'>
-            <figcaption class='mt-1.5 text-sm/snug'>White clover instead of grass.</figcaption>
-        </figure>
-        <figure class='m-0 w-min flex-none snap-start'>
-            <img class='block h-64 w-auto max-w-none object-contain' src='/assets/img/hobbies/garden/garden-pick-your-own-bouquet.jpg' srcset='/assets/img/hobbies/garden/garden-pick-your-own-bouquet-480w.jpg 480w, /assets/img/hobbies/garden/garden-pick-your-own-bouquet.jpg 620w' sizes='135px' width='620' height='1180' loading='lazy' alt='Joshua holding a large bouquet of mixed flowers in a metal pot'>
-            <figcaption class='mt-1.5 text-sm/snug'>A pick-your-own bouquet from a local farm, with many of the same flowers I grow at home.</figcaption>
-        </figure>
-        </figure>
-
-        <h3 class='mt-8 mb-2 text-xl'>Fixing things myself</h3>
-        <p>
-            I wired an EV charger at home, which passed inspection, and reupholstered our kitchen chairs. I'm happiest
-            learning whatever skill the job in front of me needs.
-        </p>
-        <figure class='m-0 my-5 flex snap-x snap-mandatory gap-4 overflow-x-auto pb-2 md:flex-wrap md:overflow-visible' tabindex='0' aria-label='Reupholstered chairs, before and after'>
-        <figure class='m-0 w-min flex-none snap-start'>
-            <img class='block h-64 w-auto max-w-none object-contain' src='/assets/img/hobbies/fix-stuff/reupholster-before.jpg' srcset='/assets/img/hobbies/fix-stuff/reupholster-before-480w.jpg 480w, /assets/img/hobbies/fix-stuff/reupholster-before-960w.jpg 960w, /assets/img/hobbies/fix-stuff/reupholster-before.jpg 1205w' sizes='193px' width='1205' height='1600' loading='lazy' alt='A kitchen chair with a badly cracked black vinyl seat'>
-            <figcaption class='mt-1.5 text-sm/snug'>Before.</figcaption>
-        </figure>
-        <figure class='m-0 w-min flex-none snap-start'>
-            <img class='block h-64 w-auto max-w-none object-contain' src='/assets/img/hobbies/fix-stuff/reupholster-after.jpg' srcset='/assets/img/hobbies/fix-stuff/reupholster-after-480w.jpg 480w, /assets/img/hobbies/fix-stuff/reupholster-after-960w.jpg 960w, /assets/img/hobbies/fix-stuff/reupholster-after.jpg 1205w' sizes='193px' width='1205' height='1600' loading='lazy' alt='Four kitchen chairs with freshly reupholstered red and black seats'>
-            <figcaption class='mt-1.5 text-sm/snug'>After.</figcaption>
-        </figure>
-        </figure>
-
-        <h3 class='mt-8 mb-2 text-xl'>Reading</h3>
-        <p>
-            Mostly audiobooks borrowed from the library: data, economics, history and the odd fantasy series.
-        </p>
-        <ul class='m-0 my-5 flex list-none snap-x snap-mandatory gap-4 overflow-x-auto p-0 pb-2 md:flex-wrap md:overflow-visible' tabindex='0' aria-label='Some of the books I&#39;ve read'>
-            <li class='flex-none snap-start'><a class='block' href='https://evanget.fit/books/#becoming-a-data-head'><img class='block h-36 w-auto max-w-none rounded-sm shadow-sm' src='/assets/img/books/becoming-a-data-head.webp' width='240' height='240' loading='lazy' decoding='async' alt='Becoming a Data Head, by Alex J. Gutman, Jordan Goldmeier'></a></li>
-            <li class='flex-none snap-start'><a class='block' href='https://evanget.fit/books/#freakonomics-revised-and-expanded'><img class='block h-36 w-auto max-w-none rounded-sm shadow-sm' src='/assets/img/books/freakonomics-revised-and-expanded.webp' width='240' height='240' loading='lazy' decoding='async' alt='Freakonomics: Revised and expanded, by Steven D Levitt & Stephen J Dubner'></a></li>
-            <li class='flex-none snap-start'><a class='block' href='https://evanget.fit/books/#the-silk-roads'><img class='block h-36 w-auto max-w-none rounded-sm shadow-sm' src='/assets/img/books/the-silk-roads.webp' width='240' height='351' loading='lazy' decoding='async' alt='The Silk Roads, by Peter Frankopan'></a></li>
-            <li class='flex-none snap-start'><a class='block' href='https://evanget.fit/books/#invisible-women'><img class='block h-36 w-auto max-w-none rounded-sm shadow-sm' src='/assets/img/books/invisible-women.webp' width='240' height='240' loading='lazy' decoding='async' alt='Invisible Women, by Caroline Criado-Perez'></a></li>
-            <li class='flex-none snap-start'><a class='block' href='https://evanget.fit/books/#the-last-wish'><img class='block h-36 w-auto max-w-none rounded-sm shadow-sm' src='/assets/img/books/the-last-wish.webp' width='240' height='357' loading='lazy' decoding='async' alt='The Last Wish, by Andrzej Sapkowski'></a></li>
-        </ul>
-        <p><a href='https://evanget.fit/books/'>The full list is on evanget.fit &rarr;</a></p>
 
         <h3 class='mt-8 mb-2 text-xl'>Languages</h3>
         <p>
             I'm near-fluent in Spanish, after two years in California living and teaching in it. I'm conversational in
             Mandarin, and I'm building confidence in French (my dad's side of the family is French-Canadian). I also hold
             a TESOL certificate.
-        </p>
-
-        <h3 class='mt-8 mb-2 text-xl'>Community</h3>
-        <p>
-            I use my platform to support feminist and LGBTQ+ causes, and I stay involved locally in Durham Region,
-            sometimes in person at council meetings.
         </p>
         </div>
     </section>
@@ -320,8 +245,7 @@
         <p>If you're hiring, building something interesting, or just want to talk shop, I'd like to hear from you.</p>
         <p>
             Email is the best way to reach me, and LinkedIn works well too. GitHub has my open-source libraries and the
-            source for this site. My fitness accounts, under evan.get.fit, are where I share training, races and progress
-            along the way.
+            source for this site.
         </p>
         <ul class='space-y-1.5 pl-5'>
             <li>Email: <a href='mailto:joshuaheagle@gmail.com'>joshuaheagle@gmail.com</a></li>
@@ -330,13 +254,7 @@
                 <a href='https://github.com/jheagle'>GitHub</a> &middot;
                 <a href='https://x.com/JoshuaHeagle'>X</a>
             </li>
-            <li>
-                Fitness: <a href='https://evanget.fit/'>evanget.fit</a> &middot;
-                <a href='https://www.instagram.com/evan.get.fit/'>Instagram</a> &middot;
-                <a href='https://www.facebook.com/evan.get.fit'>Facebook</a> &middot;
-                <a href='https://www.strava.com/athletes/136044729'>Strava</a> &middot;
-                <a href='https://www.youtube.com/@EvanGetFit'>YouTube</a>
-            </li>
+            <li>Personal and fitness: <a href='https://evanget.fit/'>evanget.fit</a></li>
         </ul>
         </address>
     </section>
