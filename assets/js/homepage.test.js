@@ -24,7 +24,7 @@ const parseHtmlFile = (filePath) => {
 describe('index.html', () => {
   const rootDir = path.join(__dirname, '../..')
   const { document } = parseHtmlFile(path.join(rootDir, 'index.html'))
-  const sectionIds = ['hello', 'now', 'how-i-work', 'selected-work', 'projects', 'outside-work', 'experience', 'lets-chat']
+  const sectionIds = ['hello', 'now', 'projects', 'how-i-work', 'selected-work', 'outside-work', 'experience', 'lets-chat']
 
   test('has the current title and heading, without "Senior"', () => {
     expect(document.head.querySelector('title').textContent).toBe('Joshua Heagle | Full-Stack Engineer')

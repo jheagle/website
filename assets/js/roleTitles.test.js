@@ -4,7 +4,7 @@ const { generateDocument } = require('pseudo-dom')
 const { startRoleTitles, timing } = require('./roleTitles')
 
 const html = fs.readFileSync(path.join(__dirname, '../../index.html'), 'utf8')
-const lines = ['Full-Stack Engineer', 'Architecture & refactoring', 'Shared tooling & TypeScript libraries', 'Directing AI coding agents', 'Runner, artist, gardener']
+const lines = ['Full-Stack Engineer', 'Architecture & refactoring', 'Shared tooling & TypeScript libraries', 'Directing AI coding agents', 'Browser games & developer tools']
 
 // pseudo-dom has no <template> content fragment, so give the template one the way a browser would
 const setup = () => {
