@@ -120,21 +120,26 @@ describe('blog', () => {
     expect(fs.readFileSync(path.join(outDir, 'index.html'), 'utf8')).toContain('The first posts are coming soon')
   })
 
-  test('a post imports into the committed database as git checks it out (no empty posts/ folder)', async () => {
+  test('a post imports into the committed database, next to the posts already there', async () => {
     const databasePath = path.join(dir, 'db/')
-    fs.mkdirSync(databasePath)
-    for (const file of ['__RECORDS.json', 'posts.json']) {
-      fs.copyFileSync(path.join(__dirname, '../../blog/database', file), path.join(databasePath, file))
-    }
+    fs.cpSync(path.join(__dirname, '../../blog/database'), databasePath, { recursive: true })
+    const before = (await blog.readPosts(databasePath)).length
     expect(await blog.importPost(blog.parsePost(sample), databasePath)).toBe('added')
     expect(await blog.importPost(blog.parsePost(sample), databasePath)).toBe('replaced')
-    expect((await blog.readPosts(databasePath)).length).toBe(1)
+    expect((await blog.readPosts(databasePath)).length).toBe(before + 1)
   })
 
-  test('the site\'s real blog is built and linked from nowhere it shouldn\'t be yet (no posts until one is approved)', () => {
+  test('the site\'s real blog has a page for every post in its database, and no others', async () => {
     const root = path.join(__dirname, '../..')
+    // A copy: reading must not touch the committed database
+    fs.cpSync(path.join(root, 'blog/database'), path.join(dir, 'db'), { recursive: true })
+    const posts = await blog.readPosts(path.join(dir, 'db/'))
+    const built = fs.readdirSync(path.join(root, 'blog')).filter(entry => /^\d{4}$/.test(entry))
+      .flatMap(year => fs.readdirSync(path.join(root, 'blog', year), { withFileTypes: true }).filter(entry => entry.isDirectory()).map(entry => `/blog/${year}/${entry.name}/`))
+    expect(built.sort()).toEqual(posts.map(blog.postPath).sort())
+    const images = posts.map(post => post.image).filter(image => image && image.startsWith('/'))
+    images.forEach(image => expect(fs.existsSync(path.join(root, image))).toBe(true))
     expect(fs.existsSync(path.join(root, 'blog/index.html'))).toBe(true)
     expect(fs.existsSync(path.join(root, 'blog/feed.xml'))).toBe(true)
-    expect(fs.readdirSync(path.join(root, 'blog')).filter(entry => /^\d{4}$/.test(entry))).toEqual([])
   })
 })

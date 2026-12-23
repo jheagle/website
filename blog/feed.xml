@@ -6,6 +6,68 @@
     <atom:link href="https://joshuaheagle.com/blog/feed.xml" rel="self" type="application/rss+xml"/>
     <description>Writing by Joshua Heagle on coding and games, and what I learn building them.</description>
     <language>en-ca</language>
+    <item>
+        <title>Making my game playable without a mouse</title>
+        <link>https://joshuaheagle.com/blog/2026/playable-without-a-mouse/</link>
+        <guid isPermaLink="true">https://joshuaheagle.com/blog/2026/playable-without-a-mouse/</guid>
+        <pubDate>Wed, 23 Dec 2026 12:00:00 GMT</pubDate>
+        <description>An accessibility audit of my site found one critical failure, a game board. Fixing it turned a demo into a real game, and found bugs that my unit tests had missed.</description>
+        <category>accessibility</category>
+        <category>javascript</category>
+        <category>typescript</category>
+        <category>testing</category>
+        <category>games</category>
+        <content:encoded xmlns:content="http://purl.org/rss/1.0/modules/content/"><![CDATA[<p>In November I ran an accessibility audit on every page of this site. Most of what it found was small. The one critical failure was an interactive board, built with my own grid library, the same library that draws the boards in my game, <a href="/projects/cloakfall/">Cloakfall</a>.</p>
+<p>That was disappointing. I build these libraries because I want them to be useful to people, and I want anyone who tries the game to be able to enjoy it. A board that only works with a mouse, and says nothing useful to a screen reader, fails at both.</p>
+<p>I also knew it wouldn&#39;t be a quick fix. Cloakfall is a hidden-fleet game: you place your ships, then take turns firing at squares on a board you can&#39;t see into. A board is 100 squares, and almost everything it tells you, it tells you with colour. Getting from that to something you can play by keyboard, or by ear, meant getting my libraries into better shape first.</p>
+<h2>Nine years to get here</h2>
+<p>I started this game in January 2017 and wrote all of it by hand: the rules, the boards, the robot players, and the code underneath that draws everything on the page.</p>
+<p>Over time, the code underneath became more interesting than the game. In 2020 I moved the part that builds the page into its own project, and in 2021 I did the same with the part that builds the boards. They are now <a href="https://github.com/jheagle/treeloom">treeloom</a> and <a href="https://github.com/jheagle/treeloom-matrix">treeloom-matrix</a>. I spent a lot of time cleaning them up, because I wanted them to be good enough for more than one game.</p>
+<p>Then I tried to put them back into the game that they came from, and that&#39;s where I got stuck. The libraries had moved on and the game hadn&#39;t. In July 2021 I went back to the last version that worked and started swapping the old parts out again, on a branch called &quot;revert-changes-reimplement-libraries&quot;. I came back to it in 2024, and one of my commit messages from that January just says &quot;Outdated dependencies are driving me crazy.&quot; Then I left it alone for a long time.</p>
+<p>This summer I came back with fresh focus and started with the libraries: missing tests, missing documentation, and a proper 1.0 for treeloom. In September I returned to the game, this time with an AI coding agent to help.</p>
+<p>From here on, &quot;I&quot; becomes &quot;we&quot;. Some things that had seemed to work turned out to be misleading, and with the new libraries in place the game was unplayable. So we went around in a loop: test, find the cause, fix it, test again. Some of what we found:</p>
+<ul>
+<li>Clicking a square did nothing, because the board&#39;s click listener was never attached.</li>
+<li>After you chose the turn order, all the boards vanished.</li>
+<li>The built version of the game opened to a dark screen with no menu.</li>
+<li>In online games, the colour of a hidden ship was still being sent to the opponent.</li>
+</ul>
+<p>That old branch was finally merged on September 24, 2026. Most of this list came after that, from actually playing the game.</p>
+<p>The agent saved me a huge amount of work. But it had something to work with: a design, a game and a set of libraries that I had been building by hand for years. It helped me finish something I already cared about.</p>
+<p>So by the time of the audit, the game worked. It just didn&#39;t work for everyone.</p>
+<h2>What a board needs</h2>
+<p>There is a standard pattern for this, the ARIA grid. The board says it is a grid, says how big it is, and has a name, like &quot;Player 2&#39;s board&quot;. The whole board is a single Tab stop, because nobody wants to press Tab 100 times. Inside it, the arrow keys move from square to square, and Enter or Space fires.</p>
+<p>We put this in treeloom-matrix instead of in the game, so any grid built with it can have the same support:</p>
+<pre><code class="language-js">const board = treeloomMatrix.square({
+  matrix: { attributes: { &#39;aria-label&#39;: &#39;Your board&#39; } }
+}, 10)
 
+treeloom.renderHtml(treeloomMatrix.navigableGrid(board))
+</code></pre>
+<p>You have to ask for it, and that&#39;s on purpose. It&#39;s tempting to make every grid accessible by default. But I also use the library for layout, like the project cards on this site, and calling a set of cards a &quot;grid&quot; tells a screen reader to expect something that isn&#39;t there. <strong>A wrong role is worse than no role.</strong></p>
+<h2>The moment it became a game</h2>
+<p>When I could finally Tab into the board and use the arrow keys to pick a target, it stopped feeling like a silly demo. It was a real game with real controls.</p>
+<p>Then I tested how it reads aloud. Each square is named the way you&#39;d call it across a table: &quot;B4&quot;, &quot;B4, miss&quot;, &quot;C7, hit&quot;. Hearing that make sense was a second kind of check. If the game can be followed from its words alone, there&#39;s a good chance a new player can follow the screen too.</p>
+<h2>Names that don&#39;t cheat</h2>
+<p>Those names came with a trap. The game knows where every ship is, so the easy way to name a square is to ask the game what&#39;s in it. Then a screen reader would announce &quot;ship&quot; on a square that looks empty to everyone else.</p>
+<p>So the rule is that a name comes only from what the square shows, never from what the game knows. Online, hidden ships are removed before a board is sent to the other player, and the names are worked out again at that same step.</p>
+<p>This matters outside of games too. If your page hides something from a user, check that its labels hide it as well. <strong>The accessible version should tell you as much as the visual one, and no more.</strong></p>
+<h2>What the unit tests missed</h2>
+<p>The library&#39;s 168 unit tests passed, and then the board failed the first time it ran in a real browser. The page and the library had each loaded their own copy of the code that handles events, so one couldn&#39;t find what the other had registered. The tests only ever used one copy, so they could never have caught it.</p>
+<p>That kept happening. Things I had built to behave a certain way passed their tests, and in a quick look in the browser it&#39;s easy to lose track of what was supposed to happen. Checking for accessibility meant going through it properly:</p>
+<ul>
+<li>In Safari&#39;s engine, pressing Done after placing your ships hid the button you were on, and Tab stopped working until you clicked somewhere. Now you land on the board you&#39;re about to attack.</li>
+<li>In online games, every move redraws the board, which threw you out of it. Now the game remembers your square and puts you back.</li>
+<li>The board on my demo page was 4 pixels too wide for its box.</li>
+</ul>
+<p>A separate AI review of the grid code found three more problems. Our keyboard support had taken over Alt+Left, which is the browser&#39;s Back shortcut, and Page Down, which should scroll the page. It also crashed on an empty board.</p>
+<p>None of this would have shown up on a list of failing tests. All of it would have been a poor or broken experience for somebody.</p>
+<h2>Where it is now</h2>
+<p>For this post, we ran a script that plays a full game on the live site by pressing keys on a keyboard and nothing else. It got from the menu to the final score without a mouse.</p>
+<p>We ran the audit again too, and it found two more problems: buttons on the final score screen that were slightly too faint, and a code sample that couldn&#39;t be scrolled by keyboard. Both are fixed now, but it&#39;s a good reminder that this isn&#39;t something you finish once.</p>
+<p>I wanted my libraries to be worth using, and my game to be one that anyone can enjoy. This work got both a lot closer, and turned up a list of real bugs that the unit tests had let through.</p>
+<p>You can <a href="/projects/cloakfall/play.html">play Cloakfall here</a>. Try it without your mouse: Tab to a board, arrow keys to aim, Enter to fire.</p>
+]]></content:encoded>
+    </item>
 </channel>
 </rss>
