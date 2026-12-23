@@ -90,6 +90,16 @@ describe('blog', () => {
     expect(feed.split('<![CDATA[').length).toBe(feed.split(']]>').length)
   })
 
+  test('code samples can be scrolled with the keyboard on a post\'s page, and stay plain in the feed', async () => {
+    const databasePath = path.join(dir, 'db/')
+    const outDir = path.join(dir, 'blog')
+    await blog.importPost(blog.parsePost(sample + '\n```js\nconst html = "<pre>"\n```\n'), databasePath)
+    await blog.buildBlog({ databasePath, outDir })
+    const page = fs.readFileSync(path.join(outDir, '2026/test-post/index.html'), 'utf8')
+    expect(page).toContain("<pre tabindex='0'><code class=\"language-js\">const html = &quot;&lt;pre&gt;&quot;")
+    expect(fs.readFileSync(path.join(outDir, 'feed.xml'), 'utf8')).toContain('<pre><code')
+  })
+
   test('raw HTML carrying "]]>" is split so the feed stays valid', async () => {
     const databasePath = path.join(dir, 'db/')
     const outDir = path.join(dir, 'blog')

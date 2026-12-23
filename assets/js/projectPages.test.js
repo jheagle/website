@@ -46,6 +46,13 @@ describe.each(projects.map(project => [project.href]))('%s', href => {
     })
   })
 
+  test('its longer code samples can be scrolled with the keyboard', () => {
+    [...document.body.querySelectorAll('pre')].filter(sample => sample.textContent.trim().includes('\n')).forEach(sample => {
+      expect(sample.getAttribute('tabindex')).toBe('0')
+      expect(sample.getAttribute('aria-label')).toBeTruthy()
+    })
+  })
+
   test('uses the site\'s stylesheet and Tailwind classes only (no old shared.css, no inline styles)', () => {
     const html = fs.readFileSync(path.join(rootDir, href, 'index.html'), 'utf8')
     expect(html).toMatch(/<link rel="stylesheet" href="\/browser\/tailwind\/site\.css\?v=[0-9a-f]+">/)
