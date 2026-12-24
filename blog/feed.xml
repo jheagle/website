@@ -17,7 +17,7 @@
         <category>typescript</category>
         <category>testing</category>
         <category>games</category>
-        <content:encoded xmlns:content="http://purl.org/rss/1.0/modules/content/"><![CDATA[<p>In November I ran an accessibility audit on every page of this site. Most of what it found was small. The one critical failure was an interactive board, built with my own grid library, the same library that draws the boards in my game, <a href="/projects/cloakfall/">Cloakfall</a>.</p>
+        <content:encoded xmlns:content="http://purl.org/rss/1.0/modules/content/"><![CDATA[<p>In November I ran an accessibility audit on every page of this site. Most of what it found was small. The one critical failure was an interactive board, built with my own grid library, the same library that draws the boards in my game, <a href="https://joshuaheagle.com/projects/cloakfall/">Cloakfall</a>.</p>
 <p>That was disappointing. I build these libraries because I want them to be useful to people, and I want anyone who tries the game to be able to enjoy it. A board that only works with a mouse, and says nothing useful to a screen reader, fails at both.</p>
 <p>I also knew it wouldn&#39;t be a quick fix. Cloakfall is a hidden-fleet game: you place your ships, then take turns firing at squares on a board you can&#39;t see into. A board is 100 squares, and almost everything it tells you, it tells you with colour. Getting from that to something you can play by keyboard, or by ear, meant getting my libraries into better shape first.</p>
 <h2>Nine years to get here</h2>
@@ -47,6 +47,11 @@ treeloom.renderHtml(treeloomMatrix.navigableGrid(board))
 <p>You have to ask for it, and that&#39;s on purpose. It&#39;s tempting to make every grid accessible by default. But I also use the library for layout, like the project cards on this site, and calling a set of cards a &quot;grid&quot; tells a screen reader to expect something that isn&#39;t there. <strong>A wrong role is worse than no role.</strong></p>
 <h2>The moment it became a game</h2>
 <p>When I could finally Tab into the board and use the arrow keys to pick a target, it stopped feeling like a silly demo. It was a real game with real controls.</p>
+<figure>
+<img src="https://joshuaheagle.com/assets/img/blog/playable-without-a-mouse.png" width="1200" height="630" alt="A game of Cloakfall on Player 1's turn: their own board on the left, and the opponent's larger board on the right, with a white frame around one square">
+<figcaption>Cloakfall, partway through a game. The small white frame on the board shows which square the keyboard is on.</figcaption>
+</figure>
+
 <p>Then I tested how it reads aloud. Each square is named the way you&#39;d call it across a table: &quot;B4&quot;, &quot;B4, miss&quot;, &quot;C7, hit&quot;. Hearing that make sense was a second kind of check. If the game can be followed from its words alone, there&#39;s a good chance a new player can follow the screen too.</p>
 <h2>Names that don&#39;t cheat</h2>
 <p>Those names came with a trap. The game knows where every ship is, so the easy way to name a square is to ask the game what&#39;s in it. Then a screen reader would announce &quot;ship&quot; on a square that looks empty to everyone else.</p>
@@ -66,7 +71,7 @@ treeloom.renderHtml(treeloomMatrix.navigableGrid(board))
 <p>For this post, we ran a script that plays a full game on the live site by pressing keys on a keyboard and nothing else. It got from the menu to the final score without a mouse.</p>
 <p>We ran the audit again too, and it found two more problems: buttons on the final score screen that were slightly too faint, and a code sample that couldn&#39;t be scrolled by keyboard. Both are fixed now, but it&#39;s a good reminder that this isn&#39;t something you finish once.</p>
 <p>I wanted my libraries to be worth using, and my game to be one that anyone can enjoy. This work got both a lot closer, and turned up a list of real bugs that the unit tests had let through.</p>
-<p>You can <a href="/projects/cloakfall/play.html">play Cloakfall here</a>. Try it without your mouse: Tab to a board, arrow keys to aim, Enter to fire.</p>
+<p>You can <a href="https://joshuaheagle.com/projects/cloakfall/play.html">play Cloakfall here</a>. Try it without your mouse: Tab to a board, arrow keys to aim, Enter to fire.</p>
 ]]></content:encoded>
     </item>
 </channel>

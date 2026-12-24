@@ -245,6 +245,13 @@ ${footer}
 }
 
 /**
+ * A post's HTML with full addresses: outside this site, one that starts with "/" would point at the reader's own site.
+ * @param {string} html
+ * @returns {string}
+ */
+const withFullAddresses = html => html.replace(/(<[^>]*\s(?:src|href)=["'])\/(?!\/)/g, `$1${siteUrl}/`)
+
+/**
  * The RSS 2.0 feed: every post, newest first, with its full text (Medium can import from this).
  * @param {Array<Object>} posts
  * @returns {string}
@@ -264,7 +271,7 @@ ${posts.map(post => `    <item>
         <pubDate>${new Date(`${post.date}T12:00:00Z`).toUTCString()}</pubDate>
         <description>${escapeHtml(post.summary)}</description>
 ${post.tags.map(tag => `        <category>${escapeHtml(tag)}</category>`).join('\n')}
-        <content:encoded xmlns:content="http://purl.org/rss/1.0/modules/content/"><![CDATA[${marked.parse(post.body.replace(/^#\s+.*\n+/, '')).replace(/]]>/g, ']]]]><![CDATA[>')}]]></content:encoded>
+        <content:encoded xmlns:content="http://purl.org/rss/1.0/modules/content/"><![CDATA[${withFullAddresses(marked.parse(post.body.replace(/^#\s+.*\n+/, ''))).replace(/]]>/g, ']]]]><![CDATA[>')}]]></content:encoded>
     </item>`).join('\n')}
 </channel>
 </rss>
