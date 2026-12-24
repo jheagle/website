@@ -39,10 +39,14 @@ describe('index.html', () => {
     removed.forEach(id => expect(document.body.querySelector(`#${id}`)).toBeNull())
   })
 
-  test('every in-page nav link points at a real section', () => {
+  test('every nav link points at a real section, or at a page of the site', () => {
     const hrefs = [...document.body.querySelectorAll('#site-nav-links a')].map(a => a.getAttribute('href'))
-    expect(hrefs.length).toBeGreaterThan(0)
-    hrefs.forEach(href => expect(sectionIds).toContain(href.slice(1)))
+    const inPage = hrefs.filter(href => href.startsWith('#'))
+    expect(inPage.length).toBeGreaterThan(0)
+    inPage.forEach(href => expect(sectionIds).toContain(href.slice(1)))
+    const pages = hrefs.filter(href => !href.startsWith('#'))
+    expect(pages).toEqual(['/blog/'])
+    pages.forEach(href => expect({ href, exists: fs.existsSync(path.join(rootDir, href, 'index.html')) }).toEqual({ href, exists: true }))
   })
 
   test('loads the title-switcher bundle, the site module (both deferred), then GoatCounter once; Tailwind is the only stylesheet', () => {
