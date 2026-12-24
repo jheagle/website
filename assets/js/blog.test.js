@@ -100,6 +100,19 @@ describe('blog', () => {
     expect(fs.readFileSync(path.join(outDir, 'feed.xml'), 'utf8')).toContain('<pre><code')
   })
 
+  test('images and links in the feed have full addresses, and a post\'s page keeps the short ones', async () => {
+    const databasePath = path.join(dir, 'db/')
+    const outDir = path.join(dir, 'blog')
+    await blog.importPost(blog.parsePost(sample + '\n<img alt="A board" src="/assets/a.png">\n\n[elsewhere](https://example.com/) `href="/code"`\n'), databasePath)
+    await blog.buildBlog({ databasePath, outDir })
+    const feed = fs.readFileSync(path.join(outDir, 'feed.xml'), 'utf8')
+    expect(feed).toContain('<img alt="A board" src="https://joshuaheagle.com/assets/a.png">')
+    expect(feed).toContain('<a href="https://joshuaheagle.com/projects/">link</a>')
+    expect(feed).toContain('<a href="https://example.com/">')
+    expect(feed).toContain('<code>href=&quot;/code&quot;</code>')
+    expect(fs.readFileSync(path.join(outDir, '2026/test-post/index.html'), 'utf8')).toContain('src="/assets/a.png"')
+  })
+
   test('raw HTML carrying "]]>" is split so the feed stays valid', async () => {
     const databasePath = path.join(dir, 'db/')
     const outDir = path.join(dir, 'blog')

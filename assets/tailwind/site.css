@@ -166,6 +166,18 @@
     color: var(--color-muted);
   }
 
+  /* In blog posts, preflight would fit images to the text's width and take away a figure's side margins. Here and not
+     in the prose utility below: more rules there move it before the plugin's own, whose colours then win. */
+  .prose img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+  }
+
+  .prose figure {
+    margin-inline: 0;
+  }
+
 }
 
 /* Blog posts (the prose class from the typography plugin): its colours and fonts, taken from the site's tokens. Done

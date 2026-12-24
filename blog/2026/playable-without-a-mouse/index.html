@@ -21,7 +21,7 @@
     <link rel='apple-touch-icon' href='/apple-touch-icon.png'>
     <link rel='preload' href='/browser/fonts/atkinson-hyperlegible-next-latin-wght-normal.woff2' as='font' type='font/woff2' crossorigin>
     <link rel='preload' href='/browser/fonts/lexend-latin-wght-normal.woff2' as='font' type='font/woff2' crossorigin>
-    <link rel='stylesheet' href='/browser/tailwind/site.css?v=a906655b20'>
+    <link rel='stylesheet' href='/browser/tailwind/site.css?v=36868ed438'>
 </head>
 <body class='mx-auto max-w-3xl px-5 pt-6 pb-16 lg:pt-14'>
 <header class='mb-8'>
@@ -62,6 +62,11 @@ treeloom.renderHtml(treeloomMatrix.navigableGrid(board))
 <p>You have to ask for it, and that&#39;s on purpose. It&#39;s tempting to make every grid accessible by default. But I also use the library for layout, like the project cards on this site, and calling a set of cards a &quot;grid&quot; tells a screen reader to expect something that isn&#39;t there. <strong>A wrong role is worse than no role.</strong></p>
 <h2>The moment it became a game</h2>
 <p>When I could finally Tab into the board and use the arrow keys to pick a target, it stopped feeling like a silly demo. It was a real game with real controls.</p>
+<figure>
+<img src="/assets/img/blog/playable-without-a-mouse.png" width="1200" height="630" alt="A game of Cloakfall on Player 1's turn: their own board on the left, and the opponent's larger board on the right, with a white frame around one square">
+<figcaption>Cloakfall, partway through a game. The small white frame on the board shows which square the keyboard is on.</figcaption>
+</figure>
+
 <p>Then I tested how it reads aloud. Each square is named the way you&#39;d call it across a table: &quot;B4&quot;, &quot;B4, miss&quot;, &quot;C7, hit&quot;. Hearing that make sense was a second kind of check. If the game can be followed from its words alone, there&#39;s a good chance a new player can follow the screen too.</p>
 <h2>Names that don&#39;t cheat</h2>
 <p>Those names came with a trap. The game knows where every ship is, so the easy way to name a square is to ask the game what&#39;s in it. Then a screen reader would announce &quot;ship&quot; on a square that looks empty to everyone else.</p>
