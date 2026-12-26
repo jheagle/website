@@ -16277,6 +16277,8 @@ var cloakfall = (() => {
             return;
           }
           player.shipFleet = [...player.shipFleet, ...(0, generateRandomFleet_1.default)(state.pending, player.board, true)];
+          state.start = null;
+          showStart(player, null, 0);
           state.pending = [];
           state.ready = true;
           renderPanel(session, player);
@@ -16306,6 +16308,7 @@ var cloakfall = (() => {
           return;
         }
         (0, placeShip_1.clearBoard)(player.board);
+        showStart(player, null, 0);
         player.shipFleet = (0, generateRandomFleet_1.default)(defaultFleet_1.defaultShipSpecs, player.board, true);
         state.pending = [];
         state.start = null;
@@ -21567,7 +21570,7 @@ var cloakfall = (() => {
         value: true
       });
       exports.releaseNotesUrl = exports.RELEASES_URL = exports.version = void 0;
-      exports.version = "3.1.1";
+      exports.version = "3.1.2";
       exports.RELEASES_URL = "https://github.com/jheagle/cloakfall/releases";
       var releaseNotesUrl = (forVersion = exports.version) => `${exports.RELEASES_URL}/tag/v${forVersion}`;
       exports.releaseNotesUrl = releaseNotesUrl;
