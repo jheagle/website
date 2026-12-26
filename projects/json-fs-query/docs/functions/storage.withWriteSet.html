@@ -20,7 +20,7 @@
 memory, and reads during the task see them (see pendingFile). When the task finishes, everything it changed is put in
 storage at once, each file written once however many times the task changed it. When it throws, nothing it changed
 reaches storage: a multi-row insert or update whose third row fails leaves the first two unwritten too.</p>
-<p>A task inside another (a public call made from inside a statement) joins the outer write set. Node only: in a
+<p>A task inside another (a query inside a transaction) joins the outer write set. Node only: in a
 browser nothing can be written, so the task just runs.</p>
 </div>
 <section class="tsd-panel">
@@ -33,7 +33,7 @@ browser nothing can be written, so the task just runs.</p>
 <li><span><span class="tsd-kind-parameter">task</span>: <span class="tsd-signature-symbol">()</span> <span class="tsd-signature-symbol">=&gt;</span> <span class="tsd-signature-type">Promise</span><span class="tsd-signature-symbol">&lt;</span><a class="tsd-signature-type tsd-kind-type-parameter" href="#withwritesett">T</a><span class="tsd-signature-symbol">&gt;</span></span></li></ul></div>
 <h4 class="tsd-returns-title">Returns <span class="tsd-signature-type">Promise</span><span class="tsd-signature-symbol">&lt;</span><a class="tsd-signature-type tsd-kind-type-parameter" href="#withwritesett">T</a><span class="tsd-signature-symbol">&gt;</span></h4><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/jheagle/json-fs-query/blob/main/src/data/storage/writeSet.ts#L124">src/data/storage/writeSet.ts:124</a></li></ul></aside></div></li></ul></section></div>
+<li>Defined in <a href="https://github.com/jheagle/json-fs-query/blob/main/src/data/storage/writeSet.ts#L138">src/data/storage/writeSet.ts:138</a></li></ul></aside></div></li></ul></section></div>
 <div class="col-sidebar">
 <div class="page-menu">
 <div class="tsd-navigation settings">
