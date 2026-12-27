@@ -15517,7 +15517,7 @@ var cloakfall = (() => {
       Object.defineProperty(exports, "__esModule", {
         value: true
       });
-      exports.rememberPlayerName = exports.defaultPlayerName = exports.randomLobbyName = exports.randomPlayerName = exports.NAME_KEY = void 0;
+      exports.uniqueName = exports.rememberPlayerName = exports.defaultPlayerName = exports.randomLobbyName = exports.randomPlayerName = exports.NAME_KEY = void 0;
       var ADJECTIVES = ["Silent", "Cosmic", "Stellar", "Lunar", "Solar", "Rogue", "Hidden", "Swift", "Crimson", "Frozen", "Distant", "Bright", "Shadow", "Quantum", "Orbital", "Galactic", "Wandering", "Radiant", "Phantom", "Iron"];
       var NOUNS = ["Comet", "Nova", "Pulsar", "Quasar", "Meteor", "Orbit", "Nebula", "Voyager", "Falcon", "Ranger", "Pilot", "Captain", "Drifter", "Specter", "Raven", "Wolf", "Star", "Eclipse", "Horizon", "Asteroid"];
       var LOBBY_PREFIXES = ["Nebula", "Orion", "Andromeda", "Asteroid", "Galaxy", "Starlight", "Cosmos", "Eclipse", "Comet", "Supernova", "Meteor", "Saturn", "Jupiter", "Mars", "Lunar", "Solar", "Deep Space", "Black Hole", "Stardust", "Zenith"];
@@ -15553,6 +15553,20 @@ var cloakfall = (() => {
         }
       };
       exports.rememberPlayerName = rememberPlayerName;
+      var uniqueName = (name, taken, max = 24) => {
+        const used = new Set(taken.map((other) => other.toLowerCase()));
+        if (!used.has(name.toLowerCase())) {
+          return name;
+        }
+        for (let number = 2; ; number++) {
+          const suffix = ` ${number}`;
+          const candidate = `${name.slice(0, max - suffix.length).trimEnd()}${suffix}`;
+          if (!used.has(candidate.toLowerCase())) {
+            return candidate;
+          }
+        }
+      };
+      exports.uniqueName = uniqueName;
     }
   });
 
@@ -15717,7 +15731,7 @@ var cloakfall = (() => {
       Object.defineProperty(exports, "__esModule", {
         value: true
       });
-      exports.finishTurn = exports.randomOrder = exports.pickOrder = exports.chooseOrder = exports.clearShips = exports.randomise = exports.placeCell = exports.continueTurn = exports.placingMessage = exports.setStatsShown = exports.startPlacement = exports.isPlacing = void 0;
+      exports.finishTurn = exports.randomOrder = exports.pickOrder = exports.chooseOrder = exports.clearShips = exports.randomise = exports.placeCell = exports.pickedUpMessage = exports.invalidMessage = exports.cancelledMessage = exports.startedMessage = exports.continueTurn = exports.placingMessage = exports.setStatsShown = exports.startPlacement = exports.isPlacing = void 0;
       var treeloom_1 = __importDefault(require_main3());
       var labelTile_1 = __importDefault(require_labelTile());
       var treeloom_matrix_1 = __importDefault(require_main4());
@@ -15758,7 +15772,7 @@ var cloakfall = (() => {
       var readName = (session, player) => {
         const name = nameInput(session).value.trim();
         if (name) {
-          player.name = name;
+          player.name = (0, randomNames_1.uniqueName)(name, session.humans.slice(0, session.index).map((other) => other.name));
           (0, updatePlayerStats_1.default)(player);
         }
         if (session.humans.length > 1) {
@@ -15865,7 +15879,7 @@ var cloakfall = (() => {
       var showHandoff = (session) => {
         session.stage = "handoff";
         showOnly(session, null);
-        setMessage(session, `${current(session).name}: the other players look away. Press Continue when you are ready to place your ships.`);
+        setMessage(session, `${si_funciona_1.default.htmlEscape(current(session).name)}: the other players look away. Press Continue when you are ready to place your ships.`);
         fillName(session);
         setButtons(session, {
           continueShown: true,
@@ -15916,7 +15930,17 @@ var cloakfall = (() => {
           });
         });
       };
-      var endCount = (session, start, size) => treeloom_matrix_1.default.getAllPoints(current(session).board).filter((p) => p.z === 0 && !(p.x === start.x && p.y === start.y)).filter((p) => (0, placeShip_1.isValidPlacement)(current(session).board, start, p, size)).length;
+      var startedMessage = (board, start, ship) => {
+        const fits = treeloom_matrix_1.default.getAllPoints(board).filter((p) => p.z === 0 && !(p.x === start.x && p.y === start.y)).some((p) => (0, placeShip_1.isValidPlacement)(board, start, p, ship.size));
+        return fits ? `${ship.name}: tap one of the dashed green cells where it should end. Tap the start again to cancel.` : `${ship.name}: no room for it to go from here. Tap the start again to choose another start.`;
+      };
+      exports.startedMessage = startedMessage;
+      var cancelledMessage = (ship) => `${ship.name}: tap where it starts, then where it ends.`;
+      exports.cancelledMessage = cancelledMessage;
+      var invalidMessage = (ship) => `That is not a valid place for the ${ship.name}. Tap where it starts, then where it ends.`;
+      exports.invalidMessage = invalidMessage;
+      var pickedUpMessage = (ship) => `Picked up your ${ship.name}. Tap where it starts, then where it ends.`;
+      exports.pickedUpMessage = pickedUpMessage;
       var placeCell = (tile, board) => {
         const session = active(tile);
         if (session.stage === "ordering") {
@@ -15934,7 +15958,7 @@ var cloakfall = (() => {
             session.pending.unshift(lifted);
             (0, updatePlayerStats_1.default)(player);
             showPlacing(session);
-            setMessage(session, `Picked up your ${lifted.name}. Tap where it starts, then where it ends.`);
+            setMessage(session, (0, exports.pickedUpMessage)(lifted));
             return;
           }
         }
@@ -15945,7 +15969,7 @@ var cloakfall = (() => {
         if (!session.start) {
           session.start = point;
           showStart(session, point, next.size);
-          setMessage(session, endCount(session, point, next.size) ? `${next.name}: click one of the dashed green cells where it should end. Click the start again to cancel.` : `${next.name}: no room for it to go from here. Click the start again to choose another start.`);
+          setMessage(session, (0, exports.startedMessage)(player.board, point, next));
           return;
         }
         const start = session.start;
@@ -15955,11 +15979,11 @@ var cloakfall = (() => {
           return;
         }
         if (start.x === point.x && start.y === point.y) {
-          setMessage(session, `${next.name}: click where it starts, then where it ends.`);
+          setMessage(session, (0, exports.cancelledMessage)(next));
           return;
         }
         if (!(0, placeShip_1.isValidPlacement)(player.board, start, point, next.size)) {
-          setMessage(session, `That is not a valid place for the ${next.name}. Click where it starts, then where it ends.`);
+          setMessage(session, (0, exports.invalidMessage)(next));
           return;
         }
         const ship = (0, placeShip_1.placeShip)(player.board, next, start, point, true);
@@ -16060,7 +16084,7 @@ var cloakfall = (() => {
         (0, orderPicks_1.setOrderBadge)(player, (0, orderPicks_1.ordinal)(session.order.length));
         (0, orderPicks_1.showOrderPicks)(session.players, true, (p) => !session.order.includes(p));
         if (session.order.length < session.players.length) {
-          setMessage(session, `${session.order.map((p) => p.name).join(", ")} so far. Tap the next player in turn.`);
+          setMessage(session, `${session.order.map((p) => si_funciona_1.default.htmlEscape(p.name)).join(", ")} so far. Tap the next player in turn.`);
           return;
         }
         showOrder(session);
@@ -16079,7 +16103,7 @@ var cloakfall = (() => {
           "data-pickable": "false"
         }));
         (0, orderPicks_1.showOrderPicks)(session.players, true);
-        setMessage(session, `${session.order.map((p) => p.name).join(", then ")} will take turns, in that order. Press Continue to start.`);
+        setMessage(session, `${session.order.map((p) => si_funciona_1.default.htmlEscape(p.name)).join(", then ")} will take turns, in that order. Press Continue to start.`);
         setButtons(session, {
           continueShown: true,
           orderShown: true
@@ -16520,7 +16544,7 @@ var cloakfall = (() => {
           const lifted = (0, placeShip_1.liftShip)(player.shipFleet, player.board, point);
           if (lifted) {
             state.pending.unshift(lifted);
-            state.message = `Picked up your ${lifted.name}. Tap where it starts, then where it ends.`;
+            state.message = (0, placement_1.pickedUpMessage)(lifted);
             renderPanel(session, player);
             return;
           }
@@ -16532,6 +16556,7 @@ var cloakfall = (() => {
         if (!state.start) {
           state.start = point;
           showStart(player, point, next.size);
+          state.message = (0, placement_1.startedMessage)(player.board, point, next);
           renderPanel(session, player);
           return;
         }
@@ -16539,10 +16564,12 @@ var cloakfall = (() => {
         state.start = null;
         showStart(player, null, next.size);
         if (start.x === point.x && start.y === point.y) {
+          state.message = (0, placement_1.cancelledMessage)(next);
           renderPanel(session, player);
           return;
         }
         if (!(0, placeShip_1.isValidPlacement)(player.board, start, point, next.size)) {
+          state.message = (0, placement_1.invalidMessage)(next);
           renderPanel(session, player);
           return;
         }
@@ -21955,7 +21982,7 @@ var cloakfall = (() => {
         value: true
       });
       exports.releaseNotesUrl = exports.RELEASES_URL = exports.version = void 0;
-      exports.version = "3.2.0";
+      exports.version = "3.3.0";
       exports.RELEASES_URL = "https://github.com/jheagle/cloakfall/releases";
       var releaseNotesUrl = (forVersion = exports.version) => `${exports.RELEASES_URL}/tag/v${forVersion}`;
       exports.releaseNotesUrl = releaseNotesUrl;
@@ -24293,6 +24320,17 @@ var cloakfall = (() => {
           showSubPanel(entry, "remote-choice");
         }
       };
+      var lastSettings = null;
+      var fillLastSettings = (menu, state) => {
+        if (lastSettings?.roomCode !== state.roomCode || state.hostId !== (0, lobbySocket_1.getSeatId)()) {
+          return;
+        }
+        const element = (name) => treeloom_1.default.getChildrenByName(name, menu)[0].element;
+        element("waiting-room-hints").value = lastSettings.hints;
+        element("waiting-room-robots").value = String(lastSettings.robots);
+        element("waiting-room-name-when-destroyed").checked = lastSettings.nameWhenDestroyed;
+        element("waiting-room-extra-shot").value = lastSettings.extraShot;
+      };
       var seatLost = (root, message) => {
         (0, remoteGame_1.leaveRemoteGame)(root);
         const menu = treeloom_1.default.getChildrenByClass("main-menu", (0, startMenu_1.default)(root).body)[0];
@@ -24312,6 +24350,7 @@ var cloakfall = (() => {
         (0, lobbySocket_1.onSeatTaken)(() => seatLost(treeloom_1.default.getTopParentItem(menu), "This game was opened in another tab or device."));
         (0, lobbySocket_1.onBackToLobby)((newState) => returnToWaitingRoom(treeloom_1.default.getTopParentItem(menu), newState));
         (0, lobbySocket_1.connectLobbySocket)().once("gameUpdate", (firstUpdate) => (0, remoteGame_1.enterRemoteGame)(treeloom_1.default.getTopParentItem(menu), firstUpdate));
+        fillLastSettings(menu, state);
         renderRoomState(menu, state);
         (0, showLobby_1.showScreen)(menu, "waiting-room");
       };
@@ -24416,6 +24455,7 @@ var cloakfall = (() => {
           const robots = parseInt(treeloom_1.default.getChildrenByName("waiting-room-robots", waitingRoom)[0].element.value) || 0;
           const nameWhenDestroyed = treeloom_1.default.getChildrenByName("waiting-room-name-when-destroyed", waitingRoom)[0].element.checked;
           const extraShot = treeloom_1.default.getChildrenByName("waiting-room-extra-shot", waitingRoom)[0].element.value;
+          const roomCode = (0, exports.getLastRoomState)()?.roomCode;
           const ack = await (0, lobbySocket_1.startGame)(hints, robots, {
             nameWhenDestroyed,
             extraShot
@@ -24426,6 +24466,13 @@ var cloakfall = (() => {
             });
             return;
           }
+          lastSettings = roomCode ? {
+            roomCode,
+            hints,
+            robots,
+            nameWhenDestroyed,
+            extraShot
+          } : null;
           const players = (0, exports.getLastRoomState)()?.players?.length;
           (0, track_1.track)(players === void 0 ? `players-online-${robots}r` : `players-online-${players}h-${robots}r`, `online: host started with ${robots} robot(s)`);
           (0, track_1.track)(`hints-online-${hints}`, `online: hints ${hints}`);
@@ -24690,13 +24737,14 @@ var cloakfall = (() => {
       Object.defineProperty(exports, "__esModule", {
         value: true
       });
+      exports.showLastLobby = void 0;
       var treeloom_1 = __importDefault(require_main3());
       var startMenu_1 = __importDefault(require_startMenu());
       var gameOptions_1 = require_gameOptions();
       var gamePresets_1 = require_gamePresets();
       var showLobby_1 = require_showLobby();
-      var returnToLobby = (e, button) => {
-        const root = (0, startMenu_1.default)(treeloom_1.default.getTopParentItem(button));
+      var showLastLobby = (page) => {
+        const root = (0, startMenu_1.default)(page);
         const menu = treeloom_1.default.getChildrenByClass("main-menu", root.body)[0];
         (0, showLobby_1.showLobby)(menu, (0, gamePresets_1.presetForMode)((0, gameOptions_1.getGameMode)(root)), {
           ...(0, gameOptions_1.getGameSettings)(root),
@@ -24706,6 +24754,8 @@ var cloakfall = (() => {
         });
         return root;
       };
+      exports.showLastLobby = showLastLobby;
+      var returnToLobby = (e, button) => (0, exports.showLastLobby)(treeloom_1.default.getTopParentItem(button));
       exports.default = returnToLobby;
     }
   });
@@ -24733,6 +24783,7 @@ var cloakfall = (() => {
       var remoteListener_1 = require_remoteListener();
       var lobbySocket_1 = require_lobbySocket();
       var startMenu_1 = __importDefault(require_startMenu());
+      var returnToLobby_1 = require_returnToLobby();
       var track_1 = require_track();
       var isOnline = (root) => Boolean(root.forwardEvents);
       var gameActionsFor = (root) => {
@@ -24769,6 +24820,11 @@ var cloakfall = (() => {
           confirm: "Start a new game with the same settings? This one ends.",
           confirmLabel: "Restart"
         }, {
+          id: "settings",
+          label: "Change settings",
+          confirm: "End this game and go back to its settings?",
+          confirmLabel: "Change settings"
+        }, {
           id: "quit",
           label: "Quit to main menu",
           confirm: "Quit this game and go back to the main menu?",
@@ -24795,6 +24851,10 @@ var cloakfall = (() => {
             firstGoesFirst
           } = (0, gameOptions_1.getGameSettings)(root);
           (0, startNewGame_1.startNewGame)(root, humans, robots, firstGoesFirst, (0, gameOptions_1.getHintSetting)(root));
+        } else if (action === "settings") {
+          (0, track_1.trackAbandon)(root, "settings");
+          (0, gameSession_1.stopGame)(root);
+          (0, returnToLobby_1.showLastLobby)(root);
         } else if (action === "quit") {
           (0, track_1.trackAbandon)(root, "quit");
           (0, gameSession_1.stopGame)(root);
