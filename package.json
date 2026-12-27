@@ -31,7 +31,7 @@
   "license": "GNU",
   "dependencies": {
     "collect-your-stuff": "^2.4.0",
-    "json-fs-query": "^3.7.0",
+    "json-fs-query": "^3.12.0",
     "pseudo-dom": "^1.4.0",
     "si-funciona": "^2.10.0",
     "title-switcher": "^2.2.3",
