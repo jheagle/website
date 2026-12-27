@@ -13190,6 +13190,8 @@ var cloakfall = (() => {
       var sessions = /* @__PURE__ */ new WeakMap();
       var defaultSession = () => ({
         hints: "optional",
+        nameWhenDestroyed: false,
+        extraShot: "off",
         mode: "robots",
         settings: {
           humans: 0,
@@ -13203,6 +13205,7 @@ var cloakfall = (() => {
         generation: 0,
         turnTimer: false,
         endedGeneration: -1,
+        names: [],
         placement: null,
         onGameOver: null,
         onAttackerChanged: null
@@ -13445,14 +13448,39 @@ var cloakfall = (() => {
       Object.defineProperty(exports, "__esModule", {
         value: true
       });
-      exports.setGameSettings = exports.getGameSettings = exports.setGameMode = exports.getGameMode = exports.setHintSetting = exports.getHintSetting = void 0;
+      exports.setGameSettings = exports.getGameSettings = exports.setGameMode = exports.getGameMode = exports.setHouseRules = exports.NO_HOUSE_RULES = exports.setExtraShot = exports.getExtraShot = exports.setNameWhenDestroyed = exports.getNameWhenDestroyed = exports.setHintSetting = exports.getHintSetting = exports.playersChooseScans = exports.scanLimit = void 0;
       var gameSession_1 = require_gameSession();
+      var scanLimit = (hints) => hints.startsWith("limit-") ? Number(hints.slice(6)) : null;
+      exports.scanLimit = scanLimit;
+      var playersChooseScans = (hints) => hints === "optional" || (0, exports.scanLimit)(hints) !== null;
+      exports.playersChooseScans = playersChooseScans;
       var getHintSetting = (item) => (0, gameSession_1.getSession)(item).hints;
       exports.getHintSetting = getHintSetting;
       var setHintSetting = (item, hints) => {
         (0, gameSession_1.getSession)(item).hints = hints;
       };
       exports.setHintSetting = setHintSetting;
+      var getNameWhenDestroyed = (item) => (0, gameSession_1.getSession)(item).nameWhenDestroyed;
+      exports.getNameWhenDestroyed = getNameWhenDestroyed;
+      var setNameWhenDestroyed = (item, nameWhenDestroyed) => {
+        (0, gameSession_1.getSession)(item).nameWhenDestroyed = nameWhenDestroyed;
+      };
+      exports.setNameWhenDestroyed = setNameWhenDestroyed;
+      var getExtraShot = (item) => (0, gameSession_1.getSession)(item).extraShot;
+      exports.getExtraShot = getExtraShot;
+      var setExtraShot = (item, extraShot) => {
+        (0, gameSession_1.getSession)(item).extraShot = extraShot;
+      };
+      exports.setExtraShot = setExtraShot;
+      exports.NO_HOUSE_RULES = {
+        nameWhenDestroyed: false,
+        extraShot: "off"
+      };
+      var setHouseRules = (item, rules) => {
+        (0, exports.setNameWhenDestroyed)(item, rules.nameWhenDestroyed);
+        (0, exports.setExtraShot)(item, rules.extraShot);
+      };
+      exports.setHouseRules = setHouseRules;
       var getGameMode = (item) => (0, gameSession_1.getSession)(item).mode;
       exports.getGameMode = getGameMode;
       var setGameMode = (item, mode) => {
@@ -13468,6 +13496,44 @@ var cloakfall = (() => {
     }
   });
 
+  // dist/attack/scans.js
+  var require_scans = __commonJS({
+    "dist/attack/scans.js"(exports) {
+      "use strict";
+      init_process();
+      Object.defineProperty(exports, "__esModule", {
+        value: true
+      });
+      exports.endScan = exports.useScan = exports.scansLeft = void 0;
+      var gameOptions_1 = require_gameOptions();
+      var scansLeft = (player, item = player) => {
+        const limit = (0, gameOptions_1.scanLimit)((0, gameOptions_1.getHintSetting)(item));
+        return limit === null ? null : Math.max(0, limit - player.scansUsed);
+      };
+      exports.scansLeft = scansLeft;
+      var useScan = (player) => {
+        const left = (0, exports.scansLeft)(player);
+        if (left === null || player.scanning) {
+          return true;
+        }
+        if (left === 0) {
+          return false;
+        }
+        ++player.scansUsed;
+        player.scanning = true;
+        return true;
+      };
+      exports.useScan = useScan;
+      var endScan = (player) => {
+        player.scanning = false;
+        if ((0, exports.scansLeft)(player) !== null) {
+          player.showHint = false;
+        }
+      };
+      exports.endScan = endScan;
+    }
+  });
+
   // dist/components/pieces/playerStats.js
   var require_playerStats = __commonJS({
     "dist/components/pieces/playerStats.js"(exports) {
@@ -13478,22 +13544,25 @@ var cloakfall = (() => {
       });
       exports.shipLine = exports.shipHits = exports.PLAYER_CONTROLS_CLASS = void 0;
       var gameOptions_1 = require_gameOptions();
+      var scans_1 = require_scans();
       var si_funciona_1 = require_main();
       exports.PLAYER_CONTROLS_CLASS = "player-controls";
       var shipHits = (ship) => Math.round(ship.parts.length * (100 - ship.status) / 100);
       exports.shipHits = shipHits;
-      var shipLine = (ship) => {
+      var shipLine = (ship, nameWhenDestroyed = false) => {
         const size = ship.parts.length;
-        const hits = (0, exports.shipHits)(ship);
+        const hidden = nameWhenDestroyed && ship.status > 0;
+        const hits = hidden ? 0 : (0, exports.shipHits)(ship);
         const pips = Array.from({
           length: size
         }, (_, i) => `<span class="ship-pip${i < hits ? " is-hit" : ""}"></span>`).join("");
-        const words = hits >= size ? "sunk" : `${hits} of ${size} hit`;
+        const words = hidden ? `size ${size}, not destroyed` : hits >= size ? "sunk" : `${hits} of ${size} hit`;
         return `<strong>${(0, si_funciona_1.htmlEscape)(ship.name)}</strong> <span class="ship-pips" aria-hidden="true">${pips}</span><span class="visually-hidden">: ${words}</span>`;
       };
       exports.shipLine = shipLine;
       var playerStats = (player, status = "", item = player) => {
-        const hintControl = player.isRobot || (0, gameOptions_1.getHintSetting)(item) !== "optional" ? [] : [{
+        const left = (0, scans_1.scansLeft)(player, item);
+        const hintControl = player.isRobot || !(0, gameOptions_1.playersChooseScans)((0, gameOptions_1.getHintSetting)(item)) ? [] : [{
           nodeName: "label",
           attributes: {
             className: "stats-control"
@@ -13502,7 +13571,11 @@ var cloakfall = (() => {
             nodeName: "input",
             attributes: {
               type: "checkbox",
-              checked: Boolean(player.showHint)
+              checked: Boolean(player.showHint),
+              // The last scan stays switchable for the turn it was used on
+              disabled: left === 0 && !player.scanning,
+              // For the ☰ menu's own switch (view/controlPanel.ts), which reads the page
+              "data-scans-left": left === null ? "" : String(left)
             },
             eventListeners: {
               change: [{
@@ -13514,7 +13587,7 @@ var cloakfall = (() => {
           }, {
             nodeName: "span",
             attributes: {
-              innerHTML: " Show sensor scan on my turn"
+              innerHTML: left === null ? " Show sensor scan on my turn" : ` Sensor scan for one turn (${left} left)`
             }
           }]
         }];
@@ -13529,7 +13602,9 @@ var cloakfall = (() => {
             "data-status": String(Math.round((player.status ?? 0) * 100) / 100),
             // The winner first: they fired the last shot, so they are still the attacker too (CLOA-38: read as 'attacker',
             // the bar kept the game in play and left the drawer and banner over the final score)
-            "data-turn": status === "WINNER" ? "winner" : player.attacker ? "attacker" : ""
+            "data-turn": status === "WINNER" ? "winner" : player.attacker ? "attacker" : "",
+            // Extra shots this turn, for the turn banner (view/turnBanner.ts)
+            "data-extra-shots": String(player.attacker ? player.extraShots : 0)
           },
           children: [{
             nodeName: "span",
@@ -13550,7 +13625,7 @@ var cloakfall = (() => {
               nodeName: "li",
               attributes: {
                 className: ship.status <= 0 ? "ship-line is-sunk" : "ship-line",
-                innerHTML: (0, exports.shipLine)(ship)
+                innerHTML: (0, exports.shipLine)(ship, (0, gameOptions_1.getNameWhenDestroyed)(item))
               }
             }))
           }]
@@ -13671,23 +13746,35 @@ var cloakfall = (() => {
       }];
       var keyOf = (cell) => `${cell.x},${cell.y}`;
       var placementsOf = (size, length) => (0, getLinesOfLength_1.default)((0, point_1.default)(size, size, 0), length);
-      var consistent = (placement, shipHitKeys, missKeys, hitKeys) => {
+      var knownCells = (state) => ({
+        misses: new Set(state.misses.map(keyOf)),
+        hits: new Set(state.hits.map(keyOf)),
+        unnamed: new Set((state.unnamedHits ?? []).map(keyOf))
+      });
+      var placementWeight = (placement, ship, known, damagedWeight) => {
         const keys = placement.map(keyOf);
-        if (keys.some((key) => missKeys.has(key))) return false;
-        if (keys.some((key) => hitKeys.has(key) && !shipHitKeys.has(key))) return false;
-        return [...shipHitKeys].every((key) => keys.includes(key));
+        const own = new Set(ship.hits.map(keyOf));
+        if (keys.some((key) => known.misses.has(key))) return 0;
+        if (keys.some((key) => known.hits.has(key) && !own.has(key) && !known.unnamed.has(key))) return 0;
+        if (![...own].every((key) => keys.includes(key))) return 0;
+        if (own.size) return damagedWeight;
+        const unnamed = keys.filter((key) => known.unnamed.has(key)).length;
+        if (unnamed === keys.length) return 0;
+        return unnamed ? damagedWeight * unnamed : 1;
       };
       var scoreTargets = (state, damagedWeight = exports.DAMAGED_WEIGHT, adjacentWeight = exports.ADJACENT_WEIGHT) => {
         const scores = Array.from({
           length: state.size
         }, () => Array(state.size).fill(0));
-        const missKeys = new Set(state.misses.map(keyOf));
-        const hitKeys = new Set(state.hits.map(keyOf));
+        const known = knownCells(state);
+        const {
+          misses: missKeys,
+          hits: hitKeys
+        } = known;
         for (const ship of state.remaining) {
-          const shipHitKeys = new Set(ship.hits.map(keyOf));
-          const weight = ship.hits.length ? damagedWeight : 1;
           for (const placement of placementsOf(state.size, ship.length)) {
-            if (!consistent(placement, shipHitKeys, missKeys, hitKeys)) continue;
+            const weight = placementWeight(placement, ship, known, damagedWeight);
+            if (!weight) continue;
             for (const cell of placement) {
               if (!hitKeys.has(keyOf(cell)) && !missKeys.has(keyOf(cell))) {
                 scores[cell.y][cell.x] += weight;
@@ -13695,13 +13782,11 @@ var cloakfall = (() => {
             }
           }
         }
-        for (const ship of state.remaining) {
-          for (const hit of ship.hits) {
-            for (const cell of edgeNeighbours(hit)) {
-              const inside = cell.x >= 0 && cell.y >= 0 && cell.x < state.size && cell.y < state.size;
-              if (inside && !hitKeys.has(keyOf(cell)) && !missKeys.has(keyOf(cell))) {
-                scores[cell.y][cell.x] += adjacentWeight;
-              }
+        for (const hit of [...state.remaining.flatMap((ship) => ship.hits), ...state.unnamedHits ?? []]) {
+          for (const cell of edgeNeighbours(hit)) {
+            const inside = cell.x >= 0 && cell.y >= 0 && cell.x < state.size && cell.y < state.size;
+            if (inside && !hitKeys.has(keyOf(cell)) && !missKeys.has(keyOf(cell))) {
+              scores[cell.y][cell.x] += adjacentWeight;
             }
           }
         }
@@ -13725,17 +13810,19 @@ var cloakfall = (() => {
         const chances = Array.from({
           length: state.size
         }, () => Array(state.size).fill(0));
-        const missKeys = new Set(state.misses.map(keyOf));
-        const hitKeys = new Set(state.hits.map(keyOf));
+        const known = knownCells(state);
+        const {
+          misses: missKeys,
+          hits: hitKeys
+        } = known;
         for (const ship of state.remaining) {
-          const shipHitKeys = new Set(ship.hits.map(keyOf));
-          const weight = ship.hits.length ? damagedWeight : 1;
           const counts = Array.from({
             length: state.size
           }, () => Array(state.size).fill(0));
           let total = 0;
           for (const placement of placementsOf(state.size, ship.length)) {
-            if (!consistent(placement, shipHitKeys, missKeys, hitKeys)) continue;
+            const weight = placementWeight(placement, ship, known, damagedWeight);
+            if (!weight) continue;
             total += weight;
             for (const cell of placement) {
               if (!hitKeys.has(keyOf(cell)) && !missKeys.has(keyOf(cell))) {
@@ -13772,6 +13859,7 @@ var cloakfall = (() => {
       var treeloom_matrix_1 = __importDefault(require_main4());
       var checkIfHitCell_1 = __importDefault(require_checkIfHitCell());
       var densityScores_1 = require_densityScores();
+      var gameOptions_1 = require_gameOptions();
       var filterAdjacentPoints_1 = __importDefault(require_filterAdjacentPoints());
       var toCell = (point) => ({
         x: point.x,
@@ -13784,14 +13872,18 @@ var cloakfall = (() => {
         const hits = hitParts.map((part) => toCell(part.point));
         const hitKeys = new Set(hits.map((c) => `${c.x},${c.y}`));
         const attacked = points.filter((p) => (0, checkIfHitCell_1.default)(p, victim.board)).map(toCell);
+        const unsunk = victim.shipFleet.filter((ship) => ship.status > 0);
+        const hitsOf = (ship) => ship.parts.filter((part) => part.isHit).map((part) => toCell(part.point));
+        const unnamed = (0, gameOptions_1.getNameWhenDestroyed)(victim);
         return {
           size,
           misses: attacked.filter((c) => !hitKeys.has(`${c.x},${c.y}`)),
           hits,
-          remaining: victim.shipFleet.filter((ship) => ship.status > 0).map((ship) => ({
+          remaining: unsunk.map((ship) => ({
             length: ship.parts.length,
-            hits: ship.parts.filter((part) => part.isHit).map((part) => toCell(part.point))
-          }))
+            hits: unnamed ? [] : hitsOf(ship)
+          })),
+          unnamedHits: unnamed ? unsunk.flatMap(hitsOf) : []
         };
       };
       exports.buildShotState = buildShotState;
@@ -14525,6 +14617,9 @@ var cloakfall = (() => {
         if (!attacker) {
           return null;
         }
+        if (attacker.extraShots) {
+          return attacker.own ? `Hit! Shoot again, ${attacker.name}` : `${attacker.name} hit and fires again`;
+        }
         if (attacker.own) {
           return players.filter((player) => player.target).length > 1 ? `Your turn, ${attacker.name}: choose a target` : `Your turn, ${attacker.name}`;
         }
@@ -14582,7 +14677,7 @@ var cloakfall = (() => {
             text.textContent = words;
           }
           element.style.setProperty("--player-colour", attacker?.colour ?? "");
-          const key = attacker ? `${attacker.id}:${String(attacker.own)}` : attackerKey;
+          const key = attacker ? `${attacker.id}:${String(attacker.own)}:${attacker.extraShots ?? 0}` : attackerKey;
           if (attacker && key !== attackerKey) {
             attackerKey = key;
             element.classList.remove("is-new");
@@ -14715,6 +14810,7 @@ var cloakfall = (() => {
       Object.defineProperty(exports, "__esModule", {
         value: true
       });
+      exports.applyTurnView = exports.countShot = void 0;
       var treeloom_1 = __importDefault(require_main3());
       var si_funciona_1 = __importDefault(require_main());
       var attackLock_1 = __importDefault(require_attackLock());
@@ -14723,20 +14819,38 @@ var cloakfall = (() => {
       var localPlayerView_1 = require_localPlayerView();
       var gameSession_1 = require_gameSession();
       var gameOptions_1 = require_gameOptions();
+      var scans_1 = require_scans();
       var heatHint_1 = require_heatHint();
       var validTargets_1 = require_validTargets();
       var localTurnTimer_1 = require_localTurnTimer();
       var ATTACKER_LOCK_MS = 100;
+      var countShot = (player, hitShip = false, sunkShip = 0) => {
+        if (hitShip) {
+          ++player.attacks.hit;
+        } else {
+          ++player.attacks.miss;
+        }
+        if (sunkShip) {
+          ++player.attacks.sunk;
+        }
+      };
+      exports.countShot = countShot;
+      var applyTurnView = (player) => {
+        const root = treeloom_1.default.getTopParentItem(player);
+        const mode = (0, gameOptions_1.getGameMode)(root);
+        if (mode === "multi" || mode === "solo") {
+          const players = treeloom_1.default.getParentsByClass("boards", player)[0].children;
+          if (mode === "solo") {
+            (0, localPlayerView_1.applyLocalPlayerView)(players, players.find((p) => !p.isRobot) ?? null);
+          } else if (!(0, gameSession_1.getSession)(root).onAttackerChanged) {
+            (0, localPlayerView_1.applyLocalPlayerView)(players, player);
+          }
+        }
+      };
+      exports.applyTurnView = applyTurnView;
       var updatePlayer = (player, hitShip, sunkShip = 0) => {
         if (player.attacker) {
-          if (hitShip) {
-            ++player.attacks.hit;
-          } else {
-            ++player.attacks.miss;
-          }
-          if (sunkShip) {
-            ++player.attacks.sunk;
-          }
+          (0, exports.countShot)(player, hitShip, sunkShip);
         }
         player.attacker = !player.attacker;
         (0, localTurnTimer_1.syncLocalTurnTimer)(player);
@@ -14745,8 +14859,14 @@ var cloakfall = (() => {
         if (!player.isRobot) {
           (0, queue_1.default)(player, () => (0, heatHint_1.victimsOf)(player).forEach((victim) => player.attacker ? (0, validTargets_1.showValidTargets)(victim) : (0, validTargets_1.clearValidTargets)(victim)), 0);
         }
+        if (player.attacker && player.showHint) {
+          player.showHint = (0, scans_1.useScan)(player);
+        }
         if (!player.isRobot && player.showHint) {
           (0, queue_1.default)(player, () => (0, heatHint_1.victimsOf)(player).forEach((victim) => player.attacker ? (0, heatHint_1.showHeatHint)(victim) : (0, heatHint_1.clearHeatHint)(victim)), 0);
+        }
+        if (!player.attacker) {
+          (0, scans_1.endScan)(player);
         }
         if (player.attacker) {
           const root = treeloom_1.default.getTopParentItem(player);
@@ -14756,15 +14876,8 @@ var cloakfall = (() => {
             }, ATTACKER_LOCK_MS);
             (0, gameSession_1.getSession)(player).onAttackerChanged?.(player, root);
           }
-          const mode = (0, gameOptions_1.getGameMode)(root);
-          if (mode === "multi" || mode === "solo") {
-            const players = treeloom_1.default.getParentsByClass("boards", player)[0].children;
-            if (mode === "solo") {
-              (0, localPlayerView_1.applyLocalPlayerView)(players, players.find((p) => !p.isRobot) ?? null);
-            } else if (!(0, gameSession_1.getSession)(root).onAttackerChanged) {
-              (0, localPlayerView_1.applyLocalPlayerView)(players, player);
-            }
-          }
+          (0, exports.applyTurnView)(player);
+          player.extraShots = 0;
           ++player.turnCnt;
         } else {
           (0, queue_1.default)(player, () => {
@@ -14809,6 +14922,60 @@ var cloakfall = (() => {
     }
   });
 
+  // dist/attack/extraShot.js
+  var require_extraShot = __commonJS({
+    "dist/attack/extraShot.js"(exports) {
+      "use strict";
+      init_process();
+      var __importDefault = function(mod) {
+        return mod && mod.__esModule ? mod : {
+          "default": mod
+        };
+      };
+      Object.defineProperty(exports, "__esModule", {
+        value: true
+      });
+      exports.keepTurn = exports.earnsExtraShot = void 0;
+      var treeloom_1 = __importDefault(require_main3());
+      var queue_1 = __importDefault(require_queue());
+      var updatePlayerStats_1 = __importDefault(require_updatePlayerStats());
+      var computerAttack_1 = __importDefault(require_computerAttack());
+      var updatePlayer_1 = require_updatePlayer();
+      var heatHint_1 = require_heatHint();
+      var validTargets_1 = require_validTargets();
+      var gameOptions_1 = require_gameOptions();
+      var gameSession_1 = require_gameSession();
+      var localTurnTimer_1 = require_localTurnTimer();
+      var earnsExtraShot = (shooter, hitShip) => {
+        const rule = (0, gameOptions_1.getExtraShot)(shooter);
+        return hitShip && (rule === "until-miss" || rule === "one" && shooter.extraShots === 0);
+      };
+      exports.earnsExtraShot = earnsExtraShot;
+      var keepTurn = (shooter, sunkShip, players) => {
+        (0, updatePlayer_1.countShot)(shooter, true, sunkShip);
+        ++shooter.extraShots;
+        (0, updatePlayer_1.applyTurnView)(shooter);
+        (0, localTurnTimer_1.syncLocalTurnTimer)(shooter);
+        if (shooter.isRobot) {
+          (0, queue_1.default)(shooter, computerAttack_1.default, 0, shooter, players);
+        }
+        (0, queue_1.default)(shooter, () => (0, updatePlayerStats_1.default)(shooter, "ATTACKER"), 0);
+        if (shooter.isRobot) {
+          return;
+        }
+        (0, queue_1.default)(shooter, () => (0, heatHint_1.victimsOf)(shooter).forEach(validTargets_1.showValidTargets), 0);
+        if (shooter.showHint) {
+          (0, queue_1.default)(shooter, () => (0, heatHint_1.victimsOf)(shooter).forEach((victim) => {
+            (0, heatHint_1.clearHeatHint)(victim);
+            (0, heatHint_1.showHeatHint)(victim);
+          }), 0);
+        }
+        (0, gameSession_1.getSession)(shooter).onAttackerChanged?.(shooter, treeloom_1.default.getTopParentItem(shooter));
+      };
+      exports.keepTurn = keepTurn;
+    }
+  });
+
   // dist/attack/updateScore.js
   var require_updateScore = __commonJS({
     "dist/attack/updateScore.js"(exports) {
@@ -14827,6 +14994,7 @@ var cloakfall = (() => {
       var endGame_1 = __importDefault(require_endGame());
       var attackLock_1 = __importDefault(require_attackLock());
       var getNextAttacker_1 = __importDefault(require_getNextAttacker());
+      var extraShot_1 = require_extraShot();
       var queue_1 = __importDefault(require_queue());
       var updatePlayer_1 = __importDefault(require_updatePlayer());
       var gameOptions_1 = require_gameOptions();
@@ -14836,6 +15004,10 @@ var cloakfall = (() => {
       var updateScore = (hitShip, sunkShip, players) => {
         players = players.filter((p) => p.status > 0);
         const shooter = players.reduce((p1, p2) => p1.attacker ? p1 : p2);
+        if (players.length > 1 && (0, extraShot_1.earnsExtraShot)(shooter, hitShip)) {
+          (0, extraShot_1.keepTurn)(shooter, sunkShip, players);
+          return players;
+        }
         const passTurn = () => {
           const attacker = (0, updatePlayer_1.default)(shooter, hitShip, sunkShip);
           if (players.length < 2) {
@@ -14881,6 +15053,7 @@ var cloakfall = (() => {
       var updatePlayerStats_1 = __importDefault(require_updatePlayerStats());
       var updateScore_1 = __importDefault(require_updateScore());
       var labelTile_1 = __importDefault(require_labelTile());
+      var gameOptions_1 = require_gameOptions();
       var nameHitShip = (cell, ship) => {
         cell.attributes["data-ship"] = ship.name;
         cell.attributes["data-ship-hits"] = String(ship.parts.filter((part) => part.isHit).length);
@@ -14907,6 +15080,7 @@ var cloakfall = (() => {
         const hitCell = (0, setHit_1.default)(player.board, target.point.x, target.point.y, target.point.z, players.reduce((p1, p2) => p1.attacker ? p1 : p2).isRobot);
         let hitShip = false;
         let sunkShip = 0;
+        const nameWhenDestroyed = (0, gameOptions_1.getNameWhenDestroyed)(player);
         if (hitCell.hasShip) {
           let status = 0;
           player.shipFleet.map((ship) => {
@@ -14921,11 +15095,19 @@ var cloakfall = (() => {
             return ship;
           });
           player.status = status / player.shipFleet.length;
+          if (nameWhenDestroyed) {
+            const parts = player.shipFleet.flatMap((ship) => ship.parts);
+            player.status = parts.filter((part) => !part.isHit).length / parts.length * 100;
+          }
         }
         if (hitShip) {
           const theHitShip = hitShip;
-          (0, exports.nameHitShip)(hitCell, theHitShip);
           sunkShip = theHitShip.status <= 0 ? theHitShip.parts.length : 0;
+          if (!nameWhenDestroyed) {
+            (0, exports.nameHitShip)(hitCell, theHitShip);
+          } else if (sunkShip) {
+            theHitShip.parts.forEach((part) => (0, exports.nameHitShip)(part, theHitShip));
+          }
           if (sunkShip) {
             (0, exports.markSunk)(theHitShip, hitCell);
           }
@@ -15162,14 +15344,105 @@ var cloakfall = (() => {
     }
   });
 
-  // dist/components/layout/placementPanel.js
-  var require_placementPanel = __commonJS({
-    "dist/components/layout/placementPanel.js"(exports) {
+  // dist/components/layout/nameField.js
+  var require_nameField = __commonJS({
+    "dist/components/layout/nameField.js"(exports) {
       "use strict";
       init_process();
       Object.defineProperty(exports, "__esModule", {
         value: true
       });
+      var nameField = ({
+        id,
+        label,
+        kind,
+        max,
+        listenerFunc
+      }) => {
+        const listener = [{
+          listenerFunc,
+          listenerArgs: {},
+          listenerOptions: false
+        }];
+        return {
+          nodeName: "div",
+          attributes: {
+            className: "form-group name-field"
+          },
+          children: [{
+            nodeName: "label",
+            attributes: {
+              for: id,
+              innerText: label
+            }
+          }, {
+            nodeName: "div",
+            attributes: {
+              className: "name-row"
+            },
+            children: [{
+              nodeName: "input",
+              attributes: {
+                id,
+                name: id,
+                type: "text",
+                required: "",
+                maxlength: max,
+                autocomplete: "off",
+                className: `random-name ${id}`,
+                "data-kind": kind
+              },
+              eventListeners: {
+                focus: listener
+              }
+            }, {
+              nodeName: "button",
+              attributes: {
+                className: "name-dice",
+                type: "button",
+                "data-field": id,
+                "aria-label": `New random ${kind === "lobby" ? "lobby name" : "name"}`,
+                title: "New random name",
+                innerHTML: "&#127922;"
+              },
+              eventListeners: {
+                click: listener
+              }
+            }, {
+              nodeName: "button",
+              attributes: {
+                className: "name-clear",
+                type: "button",
+                "data-field": id,
+                "aria-label": `Clear ${label.toLowerCase()}`,
+                title: "Clear",
+                innerHTML: "&times;"
+              },
+              eventListeners: {
+                click: listener
+              }
+            }]
+          }]
+        };
+      };
+      exports.default = nameField;
+    }
+  });
+
+  // dist/components/layout/placementPanel.js
+  var require_placementPanel = __commonJS({
+    "dist/components/layout/placementPanel.js"(exports) {
+      "use strict";
+      init_process();
+      var __importDefault = function(mod) {
+        return mod && mod.__esModule ? mod : {
+          "default": mod
+        };
+      };
+      Object.defineProperty(exports, "__esModule", {
+        value: true
+      });
+      var nameField_1 = __importDefault(require_nameField());
       var placementPanel = (message = "") => ({
         nodeName: "div",
         attributes: {
@@ -15181,15 +15454,13 @@ var cloakfall = (() => {
             className: "placement-message",
             innerHTML: message
           }
-        }, {
-          nodeName: "input",
-          attributes: {
-            className: "placement-name",
-            type: "text",
-            maxLength: 20,
-            placeholder: "Your name"
-          }
-        }, ...[
+        }, (0, nameField_1.default)({
+          id: "placement-name",
+          label: "Your name",
+          kind: "player",
+          max: 24,
+          listenerFunc: "placementListener"
+        }), ...[
           {
             action: "placement-continue",
             label: "Continue"
@@ -15235,6 +15506,53 @@ var cloakfall = (() => {
         }))]
       });
       exports.default = placementPanel;
+    }
+  });
+
+  // dist/setup/randomNames.js
+  var require_randomNames = __commonJS({
+    "dist/setup/randomNames.js"(exports) {
+      "use strict";
+      init_process();
+      Object.defineProperty(exports, "__esModule", {
+        value: true
+      });
+      exports.rememberPlayerName = exports.defaultPlayerName = exports.randomLobbyName = exports.randomPlayerName = exports.NAME_KEY = void 0;
+      var ADJECTIVES = ["Silent", "Cosmic", "Stellar", "Lunar", "Solar", "Rogue", "Hidden", "Swift", "Crimson", "Frozen", "Distant", "Bright", "Shadow", "Quantum", "Orbital", "Galactic", "Wandering", "Radiant", "Phantom", "Iron"];
+      var NOUNS = ["Comet", "Nova", "Pulsar", "Quasar", "Meteor", "Orbit", "Nebula", "Voyager", "Falcon", "Ranger", "Pilot", "Captain", "Drifter", "Specter", "Raven", "Wolf", "Star", "Eclipse", "Horizon", "Asteroid"];
+      var LOBBY_PREFIXES = ["Nebula", "Orion", "Andromeda", "Asteroid", "Galaxy", "Starlight", "Cosmos", "Eclipse", "Comet", "Supernova", "Meteor", "Saturn", "Jupiter", "Mars", "Lunar", "Solar", "Deep Space", "Black Hole", "Stardust", "Zenith"];
+      var LOBBY_PLACES = ["Lounge", "Battle", "Zone", "Station", "Outpost", "Arena", "Hangar", "Base", "Harbor", "Sector"];
+      exports.NAME_KEY = "cloakfall-name";
+      var pick = (list, random) => list[Math.floor(random() * list.length)];
+      var randomPlayerName = (random = Math.random) => `${pick(ADJECTIVES, random)} ${pick(NOUNS, random)}`;
+      exports.randomPlayerName = randomPlayerName;
+      var randomLobbyName = (random = Math.random) => `${pick(LOBBY_PREFIXES, random)} ${pick(LOBBY_PLACES, random)}`;
+      exports.randomLobbyName = randomLobbyName;
+      var storage = () => {
+        try {
+          return globalThis.localStorage ?? null;
+        } catch {
+          return null;
+        }
+      };
+      var defaultPlayerName = (store = storage(), random = Math.random) => {
+        try {
+          const saved = store?.getItem(exports.NAME_KEY)?.trim();
+          if (saved) {
+            return saved;
+          }
+        } catch {
+        }
+        return (0, exports.randomPlayerName)(random);
+      };
+      exports.defaultPlayerName = defaultPlayerName;
+      var rememberPlayerName = (name, store = storage()) => {
+        try {
+          store?.setItem(exports.NAME_KEY, name);
+        } catch {
+        }
+      };
+      exports.rememberPlayerName = rememberPlayerName;
     }
   });
 
@@ -15409,6 +15727,7 @@ var cloakfall = (() => {
       var placementPanel_1 = __importDefault(require_placementPanel());
       var gameSession_1 = require_gameSession();
       var queue_1 = __importDefault(require_queue());
+      var randomNames_1 = require_randomNames();
       var updatePlayerStats_1 = __importDefault(require_updatePlayerStats());
       var placeShip_1 = require_placeShip();
       var checkIfShipCell_1 = __importDefault(require_checkIfShipCell());
@@ -15427,11 +15746,25 @@ var cloakfall = (() => {
         })));
       };
       var nameInput = (session) => child(session.panel, "placement-name").element;
+      var fillName = (session) => {
+        const taken = session.humans.slice(0, session.index).map((player) => player.name);
+        const last = session.humans.length > 1 ? (0, gameSession_1.getSession)(session.panel).names[session.index] : void 0;
+        let name = last ?? (session.index ? (0, randomNames_1.randomPlayerName)() : (0, randomNames_1.defaultPlayerName)());
+        while (taken.includes(name)) {
+          name = (0, randomNames_1.randomPlayerName)();
+        }
+        nameInput(session).value = name;
+      };
       var readName = (session, player) => {
         const name = nameInput(session).value.trim();
         if (name) {
           player.name = name;
           (0, updatePlayerStats_1.default)(player);
+        }
+        if (session.humans.length > 1) {
+          (0, gameSession_1.getSession)(session.panel).names[session.humans.indexOf(player)] = player.name;
+        } else if (name) {
+          (0, randomNames_1.rememberPlayerName)(name);
         }
       };
       var isPlacing = (item) => (0, gameSession_1.getSession)(item).placement !== null;
@@ -15459,7 +15792,7 @@ var cloakfall = (() => {
         if (humans.length === 1) {
           session.stage = "placing";
           session.pending = [...defaultFleet_1.defaultShipSpecs];
-          nameInput(session).value = humans[0].name;
+          fillName(session);
           showPlacing(session);
           return;
         }
@@ -15483,7 +15816,7 @@ var cloakfall = (() => {
         if (!panel || !focused || !panel.contains(focused) || focused.offsetParent !== null || focused.getClientRects().length) {
           return;
         }
-        const next = Array.from(panel.querySelectorAll("button, input")).find((control) => control.style.display !== "none" && !control.disabled);
+        const next = Array.from(panel.querySelectorAll("button, input")).find((control) => !control.closest('[style*="display: none"]') && !control.disabled);
         next?.focus();
       };
       var setButtons = (session, {
@@ -15499,7 +15832,7 @@ var cloakfall = (() => {
             display: on ? "" : "none"
           }
         });
-        update(child(session.panel, "placement-name"), shown(nameShown));
+        update(child(session.panel, "name-field"), shown(nameShown));
         update(child(session.panel, "placement-continue"), shown(continueShown));
         update(child(session.panel, "placement-randomise"), shown(placingShown));
         update(child(session.panel, "placement-clear"), {
@@ -15533,7 +15866,7 @@ var cloakfall = (() => {
         session.stage = "handoff";
         showOnly(session, null);
         setMessage(session, `${current(session).name}: the other players look away. Press Continue when you are ready to place your ships.`);
-        nameInput(session).value = current(session).name;
+        fillName(session);
         setButtons(session, {
           continueShown: true,
           nameShown: true
@@ -16443,6 +16776,41 @@ var cloakfall = (() => {
     }
   });
 
+  // dist/setup/nameFieldControl.js
+  var require_nameFieldControl = __commonJS({
+    "dist/setup/nameFieldControl.js"(exports) {
+      "use strict";
+      init_process();
+      Object.defineProperty(exports, "__esModule", {
+        value: true
+      });
+      var randomNames_1 = require_randomNames();
+      var randomNameFor = (input) => input.dataset.kind === "lobby" ? (0, randomNames_1.randomLobbyName)() : (0, randomNames_1.randomPlayerName)();
+      var nameFieldControl = (e) => {
+        const target = e.target;
+        if (e.type === "focus" && target instanceof HTMLInputElement) {
+          target.select();
+          return true;
+        }
+        const field = target.dataset?.field;
+        const input = field ? target.ownerDocument.getElementById(field) : null;
+        if (!input) {
+          return false;
+        }
+        if (target.classList.contains("name-dice")) {
+          input.value = randomNameFor(input);
+        } else if (target.classList.contains("name-clear")) {
+          input.value = "";
+          input.focus();
+        } else {
+          return false;
+        }
+        return true;
+      };
+      exports.default = nameFieldControl;
+    }
+  });
+
   // dist/setup/placementListener.js
   var require_placementListener = __commonJS({
     "dist/setup/placementListener.js"(exports) {
@@ -16460,8 +16828,12 @@ var cloakfall = (() => {
       var treeloom_1 = __importDefault(require_main3());
       var placement_1 = require_placement();
       var remotePlacement_1 = require_remotePlacement();
+      var nameFieldControl_1 = __importDefault(require_nameFieldControl());
       var orderPicks_1 = require_orderPicks();
       var placementListener = (e, target) => {
+        if ((0, nameFieldControl_1.default)(e)) {
+          return;
+        }
         const className = e.target.className;
         if (className.includes("placement-continue")) {
           (0, placement_1.continueTurn)(target);
@@ -16503,7 +16875,7 @@ var cloakfall = (() => {
       exports.gamePresets = {
         "preset-solo": {
           mode: "solo",
-          title: "Lobby: Player vs Robots",
+          title: "Solo",
           humans: 1,
           robots: 1,
           humansShown: false,
@@ -16512,11 +16884,11 @@ var cloakfall = (() => {
           robotsMax: 8,
           totalMax: 9,
           firstShown: true,
-          fixedHints: "optional"
+          fixedHints: null
         },
         "preset-multi": {
           mode: "multi",
-          title: "Lobby: 2-4 Multiplayer",
+          title: "On this device",
           humans: 2,
           robots: 0,
           humansShown: true,
@@ -16529,7 +16901,7 @@ var cloakfall = (() => {
         },
         "preset-robots": {
           mode: "robots",
-          title: "Lobby: Robot Battle",
+          title: "Robot demo",
           humans: 0,
           robots: 2,
           humansShown: false,
@@ -16559,7 +16931,7 @@ var cloakfall = (() => {
       Object.defineProperty(exports, "__esModule", {
         value: true
       });
-      exports.showLobby = exports.show = exports.update = void 0;
+      exports.showLobby = exports.showScreen = exports.show = exports.update = void 0;
       var treeloom_1 = __importDefault(require_main3());
       var si_funciona_1 = __importDefault(require_main());
       var gameOptions_1 = require_gameOptions();
@@ -16575,9 +16947,11 @@ var cloakfall = (() => {
         }
       });
       exports.show = show;
+      var SCREENS = ["presets", "multi-choice", "remote-entry", "waiting-room", "main-menu-form"];
+      var showScreen = (menu, screen) => SCREENS.forEach((name) => (0, exports.show)(treeloom_1.default.getChildrenByClass(name, menu)[0], name === screen));
+      exports.showScreen = showScreen;
       var showLobby = (menu, preset, values = {}) => {
         const form = treeloom_1.default.getChildrenByClass("main-menu-form", menu)[0];
-        const presets = treeloom_1.default.getChildrenByClass("presets", menu)[0];
         (0, gameOptions_1.setGameMode)(menu, preset.mode);
         const humanInput = treeloom_1.default.getChildrenByName("human-players", form)[0];
         const robotInput = treeloom_1.default.getChildrenByName("robot-players", form)[0];
@@ -16593,12 +16967,14 @@ var cloakfall = (() => {
         robotInput.element.value = String(values.robots ?? preset.robots);
         treeloom_1.default.getChildrenByName("first-go-first", form)[0].element.checked = values.firstGoesFirst ?? true;
         treeloom_1.default.getChildrenByName("hint-setting", form)[0].element.value = values.hints ?? "optional";
+        treeloom_1.default.getChildrenByName("name-when-destroyed", form)[0].element.checked = values.nameWhenDestroyed ?? false;
+        treeloom_1.default.getChildrenByName("extra-shot", form)[0].element.value = values.extraShot ?? "off";
         (0, exports.update)(treeloom_1.default.getChildrenByClass("human-group", form)[0], {
           style: {
             display: preset.humansShown ? "" : "none"
           }
         });
-        (0, exports.update)(treeloom_1.default.getChildrenByClass("lobby-title", menu)[0], {
+        (0, exports.update)(treeloom_1.default.getChildrenByClass("lobby-title", form)[0], {
           innerHTML: preset.title
         });
         (0, exports.update)(treeloom_1.default.getChildrenByClass("first-group", form)[0], {
@@ -16611,8 +16987,12 @@ var cloakfall = (() => {
             display: preset.fixedHints === null ? "" : "none"
           }
         });
-        (0, exports.show)(presets, false);
-        (0, exports.show)(form, true);
+        treeloom_1.default.getChildrenByClass("rules-group", form).forEach((group) => (0, exports.update)(group, {
+          style: {
+            display: preset.mode === "robots" ? "none" : ""
+          }
+        }));
+        (0, exports.showScreen)(menu, "main-menu-form");
       };
       exports.showLobby = showLobby;
     }
@@ -16634,6 +17014,7 @@ var cloakfall = (() => {
       });
       var treeloom_1 = __importDefault(require_main3());
       var gamePresets_1 = require_gamePresets();
+      var gameOptions_1 = require_gameOptions();
       var showLobby_1 = require_showLobby();
       var track_1 = require_track();
       var presetListener = (e, target) => {
@@ -16644,8 +17025,11 @@ var cloakfall = (() => {
           (0, track_1.track)(`menu-${gamePresets_1.gamePresets[preset].mode}`, `Menu: ${gamePresets_1.gamePresets[preset].mode}`);
           (0, showLobby_1.showLobby)(menu, gamePresets_1.gamePresets[preset]);
         } else if (className.includes("lobby-back")) {
-          (0, showLobby_1.show)(treeloom_1.default.getChildrenByClass("main-menu-form", menu)[0], false);
-          (0, showLobby_1.show)(treeloom_1.default.getChildrenByClass("presets", menu)[0], true);
+          (0, showLobby_1.showScreen)(menu, (0, gameOptions_1.getGameMode)(menu) === "multi" ? "multi-choice" : "presets");
+        } else if (className.includes("choose-multiplayer")) {
+          (0, showLobby_1.showScreen)(menu, "multi-choice");
+        } else if (className.includes("multi-back")) {
+          (0, showLobby_1.showScreen)(menu, "presets");
         }
       };
       exports.default = presetListener;
@@ -21301,9 +21685,10 @@ var cloakfall = (() => {
         (0, exports.connectLobbySocket)().off("roomClosed").on("roomClosed", callback);
       };
       exports.onRoomClosed = onRoomClosed;
-      var startGame = (hints, robots = 0) => request("startGame", {
+      var startGame = (hints, robots = 0, rules = {}) => request("startGame", {
         hints,
-        robots
+        robots,
+        ...rules
       });
       exports.startGame = startGame;
       var onGameUpdate = (callback) => {
@@ -21570,7 +21955,7 @@ var cloakfall = (() => {
         value: true
       });
       exports.releaseNotesUrl = exports.RELEASES_URL = exports.version = void 0;
-      exports.version = "3.1.2";
+      exports.version = "3.2.0";
       exports.RELEASES_URL = "https://github.com/jheagle/cloakfall/releases";
       var releaseNotesUrl = (forVersion = exports.version) => `${exports.RELEASES_URL}/tag/v${forVersion}`;
       exports.releaseNotesUrl = releaseNotesUrl;
@@ -21593,71 +21978,70 @@ var cloakfall = (() => {
       var treeloom_1 = __importDefault(require_main3());
       var version_1 = require_version();
       var credits_1 = require_credits();
+      var nameField_1 = __importDefault(require_nameField());
       var listener = (listenerFunc) => [{
         listenerFunc,
         listenerArgs: {},
         listenerOptions: false
       }];
-      var nameField = (id, label, kind, max) => ({
-        nodeName: "div",
+      var hintOptions = () => [{
+        nodeName: "option",
         attributes: {
-          className: "form-group name-field"
-        },
-        children: [{
-          nodeName: "label",
-          attributes: {
-            for: id,
-            innerText: label
-          }
-        }, {
-          nodeName: "div",
-          attributes: {
-            className: "name-row"
-          },
-          children: [{
-            nodeName: "input",
-            attributes: {
-              id,
-              name: id,
-              type: "text",
-              required: "",
-              maxlength: max,
-              autocomplete: "off",
-              className: "random-name",
-              "data-kind": kind
-            },
-            eventListeners: {
-              focus: listener("remoteListener")
-            }
-          }, {
-            nodeName: "button",
-            attributes: {
-              className: "name-dice",
-              type: "button",
-              "data-field": id,
-              "aria-label": `New random ${kind === "lobby" ? "lobby name" : "name"}`,
-              title: "New random name",
-              innerHTML: "&#127922;"
-            },
-            eventListeners: {
-              click: listener("remoteListener")
-            }
-          }, {
-            nodeName: "button",
-            attributes: {
-              className: "name-clear",
-              type: "button",
-              "data-field": id,
-              "aria-label": `Clear ${label.toLowerCase()}`,
-              title: "Clear",
-              innerHTML: "&times;"
-            },
-            eventListeners: {
-              click: listener("remoteListener")
-            }
-          }]
-        }]
-      });
+          value: "off",
+          innerHTML: "Off"
+        }
+      }, {
+        nodeName: "option",
+        attributes: {
+          value: "optional",
+          selected: true,
+          innerHTML: "Optional (each player chooses)"
+        }
+      }, {
+        nodeName: "option",
+        attributes: {
+          value: "limit-5",
+          innerHTML: "5 scans each"
+        }
+      }, {
+        nodeName: "option",
+        attributes: {
+          value: "limit-3",
+          innerHTML: "3 scans each"
+        }
+      }, {
+        nodeName: "option",
+        attributes: {
+          value: "limit-1",
+          innerHTML: "1 scan each"
+        }
+      }, {
+        nodeName: "option",
+        attributes: {
+          value: "on",
+          innerHTML: "On for everyone"
+        }
+      }];
+      var extraShotOptions = () => [{
+        nodeName: "option",
+        attributes: {
+          value: "off",
+          selected: true,
+          innerHTML: "No"
+        }
+      }, {
+        nodeName: "option",
+        attributes: {
+          value: "one",
+          innerHTML: "One extra shot"
+        }
+      }, {
+        nodeName: "option",
+        attributes: {
+          value: "until-miss",
+          innerHTML: "Until you miss"
+        }
+      }];
       var mainMenu = () => treeloom_1.default.createDomItem({
         nodeName: "div",
         attributes: {
@@ -21697,7 +22081,7 @@ var cloakfall = (() => {
                 attributes: {
                   className: "preset-solo",
                   type: "button",
-                  innerHTML: "1 player vs robots"
+                  innerHTML: "Solo (you against robots)"
                 },
                 eventListeners: {
                   click: listener("presetListener")
@@ -21705,9 +22089,9 @@ var cloakfall = (() => {
               }, {
                 nodeName: "button",
                 attributes: {
-                  className: "preset-multi",
+                  className: "choose-multiplayer",
                   type: "button",
-                  innerHTML: "Multiplayer (2 to 4 players, one screen)"
+                  innerHTML: "Multiplayer"
                 },
                 eventListeners: {
                   click: listener("presetListener")
@@ -21717,7 +22101,42 @@ var cloakfall = (() => {
                 attributes: {
                   className: "preset-robots",
                   type: "button",
-                  innerHTML: "Robots only"
+                  innerHTML: "Watch a robot demo"
+                },
+                eventListeners: {
+                  click: listener("presetListener")
+                }
+              }]
+            },
+            {
+              nodeName: "div",
+              attributes: {
+                className: "multi-choice",
+                style: {
+                  display: "none"
+                }
+              },
+              children: [{
+                nodeName: "button",
+                attributes: {
+                  className: "multi-back",
+                  type: "button",
+                  innerHTML: "Back"
+                },
+                eventListeners: {
+                  click: listener("presetListener")
+                }
+              }, {
+                nodeName: "h2",
+                attributes: {
+                  innerHTML: "Multiplayer"
+                }
+              }, {
+                nodeName: "button",
+                attributes: {
+                  className: "preset-multi",
+                  type: "button",
+                  innerHTML: "On this device (2 to 4 players)"
                 },
                 eventListeners: {
                   click: listener("presetListener")
@@ -21727,7 +22146,7 @@ var cloakfall = (() => {
                 attributes: {
                   className: "preset-remote",
                   type: "button",
-                  innerHTML: "Online Multiplayer"
+                  innerHTML: "Online"
                 },
                 eventListeners: {
                   click: listener("remoteListener")
@@ -21813,7 +22232,19 @@ var cloakfall = (() => {
                     className: "lobby-title",
                     innerHTML: "Host a Game"
                   }
-                }, nameField("remote-room-name", "Lobby Name", "lobby", 40), nameField("remote-host-name", "Your Name", "player", 24), {
+                }, (0, nameField_1.default)({
+                  id: "remote-room-name",
+                  label: "Lobby Name",
+                  kind: "lobby",
+                  max: 40,
+                  listenerFunc: "remoteListener"
+                }), (0, nameField_1.default)({
+                  id: "remote-host-name",
+                  label: "Your Name",
+                  kind: "player",
+                  max: 24,
+                  listenerFunc: "remoteListener"
+                }), {
                   nodeName: "button",
                   attributes: {
                     className: "remote-host-submit",
@@ -21918,7 +22349,13 @@ var cloakfall = (() => {
                   attributes: {
                     className: "remote-join-message"
                   }
-                }, nameField("remote-join-name", "Your Name", "player", 24), {
+                }, (0, nameField_1.default)({
+                  id: "remote-join-name",
+                  label: "Your Name",
+                  kind: "player",
+                  max: 24,
+                  listenerFunc: "remoteListener"
+                }), {
                   nodeName: "button",
                   attributes: {
                     className: "remote-join-submit",
@@ -21990,26 +22427,45 @@ var cloakfall = (() => {
                       id: "waiting-room-hints",
                       name: "waiting-room-hints"
                     },
-                    children: [{
-                      nodeName: "option",
-                      attributes: {
-                        value: "off",
-                        innerHTML: "Off"
-                      }
-                    }, {
-                      nodeName: "option",
-                      attributes: {
-                        value: "optional",
-                        selected: true,
-                        innerHTML: "Optional (each player chooses)"
-                      }
-                    }, {
-                      nodeName: "option",
-                      attributes: {
-                        value: "on",
-                        innerHTML: "On for everyone"
-                      }
-                    }]
+                    children: hintOptions()
+                  }]
+                }, {
+                  nodeName: "div",
+                  attributes: {
+                    className: "form-group"
+                  },
+                  children: [{
+                    nodeName: "label",
+                    attributes: {
+                      for: "waiting-room-name-when-destroyed",
+                      innerText: "Name ships only when destroyed"
+                    }
+                  }, {
+                    nodeName: "input",
+                    attributes: {
+                      id: "waiting-room-name-when-destroyed",
+                      name: "waiting-room-name-when-destroyed",
+                      type: "checkbox"
+                    }
+                  }]
+                }, {
+                  nodeName: "div",
+                  attributes: {
+                    className: "form-group"
+                  },
+                  children: [{
+                    nodeName: "label",
+                    attributes: {
+                      for: "waiting-room-extra-shot",
+                      innerText: "A hit gives another shot"
+                    }
+                  }, {
+                    nodeName: "select",
+                    attributes: {
+                      id: "waiting-room-extra-shot",
+                      name: "waiting-room-extra-shot"
+                    },
+                    children: extraShotOptions()
                   }]
                 }, {
                   nodeName: "div",
@@ -22152,26 +22608,45 @@ var cloakfall = (() => {
                     id: "hint-setting",
                     name: "hint-setting"
                   },
-                  children: [{
-                    nodeName: "option",
-                    attributes: {
-                      value: "off",
-                      innerHTML: "Off"
-                    }
-                  }, {
-                    nodeName: "option",
-                    attributes: {
-                      value: "optional",
-                      selected: true,
-                      innerHTML: "Optional (each player chooses)"
-                    }
-                  }, {
-                    nodeName: "option",
-                    attributes: {
-                      value: "on",
-                      innerHTML: "On for everyone"
-                    }
-                  }]
+                  children: hintOptions()
+                }]
+              }, {
+                nodeName: "div",
+                attributes: {
+                  className: "form-group rules-group"
+                },
+                children: [{
+                  nodeName: "label",
+                  attributes: {
+                    for: "name-when-destroyed",
+                    innerText: "Name ships only when destroyed"
+                  }
+                }, {
+                  nodeName: "input",
+                  attributes: {
+                    id: "name-when-destroyed",
+                    name: "name-when-destroyed",
+                    type: "checkbox"
+                  }
+                }]
+              }, {
+                nodeName: "div",
+                attributes: {
+                  className: "form-group rules-group"
+                },
+                children: [{
+                  nodeName: "label",
+                  attributes: {
+                    for: "extra-shot",
+                    innerText: "A hit gives another shot"
+                  }
+                }, {
+                  nodeName: "select",
+                  attributes: {
+                    id: "extra-shot",
+                    name: "extra-shot"
+                  },
+                  children: extraShotOptions()
                 }]
               }, {
                 nodeName: "div",
@@ -22304,8 +22779,11 @@ var cloakfall = (() => {
         colour: "",
         status: 100,
         turnCnt: 0,
+        extraShots: 0,
         attacker: false,
         showHint: false,
+        scansUsed: 0,
+        scanning: false,
         showShips: false,
         attacks: {
           hit: 0,
@@ -22474,9 +22952,11 @@ var cloakfall = (() => {
         value: true
       });
       exports.createControlPanel = exports.GAME_ACTION_EVENT = exports.GAME_ACTIONS_QUERY = exports.MIRRORED_CONTROLS = void 0;
+      var labelOf = (control, source) => typeof control.label === "string" ? control.label : control.label(source);
+      var scanLabel = (source) => source.dataset.scansLeft ? `Sensor scan for one turn (heat map): ${source.dataset.scansLeft} left` : "Sensor scan on my turn (heat map)";
       exports.MIRRORED_CONTROLS = [{
         selector: ":scope > .boards > .role-own .player-controls input[type=checkbox]",
-        label: "Sensor scan on my turn (heat map)"
+        label: scanLabel
       }, {
         selector: ":scope > .ships-control input.all-ships",
         label: "Show all ships"
@@ -22581,28 +23061,29 @@ var cloakfall = (() => {
             control,
             source: main.querySelector(control.selector)
           })).filter((entry) => entry.source !== null);
-          const key = found.map((entry) => entry.control.label).join("|");
+          const key = found.map((entry) => entry.control.selector).join("|");
           if (key !== built) {
             built = key;
             list.replaceChildren(...found.length ? found.map(({
-              control
+              control,
+              source
             }) => {
               const row = doc.createElement("label");
               row.className = "player-bar-control";
               const box = doc.createElement("input");
               box.type = "checkbox";
               box.addEventListener("change", () => {
-                const source = main.querySelector(control.selector);
-                if (!source) {
+                const source2 = main.querySelector(control.selector);
+                if (!source2) {
                   return;
                 }
-                source.checked = box.checked;
-                source.dispatchEvent(new Event("change", {
+                source2.checked = box.checked;
+                source2.dispatchEvent(new Event("change", {
                   bubbles: true
                 }));
               });
               const text = doc.createElement("span");
-              text.textContent = control.label;
+              text.textContent = labelOf(control, source);
               row.append(box, text);
               return row;
             }) : [Object.assign(doc.createElement("p"), {
@@ -22611,9 +23092,17 @@ var cloakfall = (() => {
             })]);
           }
           found.forEach(({
+            control,
             source
           }, i) => {
             const box = list.children[i]?.querySelector("input");
+            const text = list.children[i]?.querySelector("span");
+            if (text && text.textContent !== labelOf(control, source)) {
+              text.textContent = labelOf(control, source);
+            }
+            if (box && box.disabled !== source.disabled) {
+              box.disabled = source.disabled;
+            }
             if (box && box.checked !== source.checked) {
               box.checked = source.checked;
             }
@@ -22959,6 +23448,7 @@ var cloakfall = (() => {
             colour,
             status: Number(stats?.dataset.status ?? 0),
             turn: stats?.dataset.turn ?? "",
+            extraShots: Number(stats?.dataset.extraShots ?? 0),
             own: element.classList.contains("role-own"),
             target: element.classList.contains("role-target"),
             shots: element.querySelectorAll("[data-shot]").length,
@@ -23668,53 +24158,6 @@ var cloakfall = (() => {
     }
   });
 
-  // dist/setup/randomNames.js
-  var require_randomNames = __commonJS({
-    "dist/setup/randomNames.js"(exports) {
-      "use strict";
-      init_process();
-      Object.defineProperty(exports, "__esModule", {
-        value: true
-      });
-      exports.rememberPlayerName = exports.defaultPlayerName = exports.randomLobbyName = exports.randomPlayerName = exports.NAME_KEY = void 0;
-      var ADJECTIVES = ["Silent", "Cosmic", "Stellar", "Lunar", "Solar", "Rogue", "Hidden", "Swift", "Crimson", "Frozen", "Distant", "Bright", "Shadow", "Quantum", "Orbital", "Galactic", "Wandering", "Radiant", "Phantom", "Iron"];
-      var NOUNS = ["Comet", "Nova", "Pulsar", "Quasar", "Meteor", "Orbit", "Nebula", "Voyager", "Falcon", "Ranger", "Pilot", "Captain", "Drifter", "Specter", "Raven", "Wolf", "Star", "Eclipse", "Horizon", "Asteroid"];
-      var LOBBY_PREFIXES = ["Nebula", "Orion", "Andromeda", "Asteroid", "Galaxy", "Starlight", "Cosmos", "Eclipse", "Comet", "Supernova", "Meteor", "Saturn", "Jupiter", "Mars", "Lunar", "Solar", "Deep Space", "Black Hole", "Stardust", "Zenith"];
-      var LOBBY_PLACES = ["Lounge", "Battle", "Zone", "Station", "Outpost", "Arena", "Hangar", "Base", "Harbor", "Sector"];
-      exports.NAME_KEY = "cloakfall-name";
-      var pick = (list, random) => list[Math.floor(random() * list.length)];
-      var randomPlayerName = (random = Math.random) => `${pick(ADJECTIVES, random)} ${pick(NOUNS, random)}`;
-      exports.randomPlayerName = randomPlayerName;
-      var randomLobbyName = (random = Math.random) => `${pick(LOBBY_PREFIXES, random)} ${pick(LOBBY_PLACES, random)}`;
-      exports.randomLobbyName = randomLobbyName;
-      var storage = () => {
-        try {
-          return globalThis.localStorage ?? null;
-        } catch {
-          return null;
-        }
-      };
-      var defaultPlayerName = (store = storage(), random = Math.random) => {
-        try {
-          const saved = store?.getItem(exports.NAME_KEY)?.trim();
-          if (saved) {
-            return saved;
-          }
-        } catch {
-        }
-        return (0, exports.randomPlayerName)(random);
-      };
-      exports.defaultPlayerName = defaultPlayerName;
-      var rememberPlayerName = (name, store = storage()) => {
-        try {
-          store?.setItem(exports.NAME_KEY, name);
-        } catch {
-        }
-      };
-      exports.rememberPlayerName = rememberPlayerName;
-    }
-  });
-
   // dist/setup/remoteListener.js
   var require_remoteListener = __commonJS({
     "dist/setup/remoteListener.js"(exports) {
@@ -23739,6 +24182,7 @@ var cloakfall = (() => {
       var track_1 = require_track();
       var wakeLock_1 = require_wakeLock();
       var randomNames_1 = require_randomNames();
+      var nameFieldControl_1 = __importDefault(require_nameFieldControl());
       var lastRoomState = null;
       var getLastRoomState = () => lastRoomState;
       exports.getLastRoomState = getLastRoomState;
@@ -23749,32 +24193,10 @@ var cloakfall = (() => {
         shown?.element?.querySelectorAll?.("input.random-name").forEach((input) => fillName(input));
         panels.forEach((panel) => (0, showLobby_1.show)(treeloom_1.default.getChildrenByClass(panel, entry)[0], panel === which));
       };
-      var randomNameFor = (input) => input.dataset.kind === "lobby" ? (0, randomNames_1.randomLobbyName)() : (0, randomNames_1.randomPlayerName)();
       var fillName = (input) => {
         if (!input.value.trim()) {
           input.value = input.dataset.kind === "lobby" ? (0, randomNames_1.randomLobbyName)() : (0, randomNames_1.defaultPlayerName)();
         }
-      };
-      var nameFieldControl = (e) => {
-        const target = e.target;
-        if (e.type === "focus" && target instanceof HTMLInputElement) {
-          target.select();
-          return true;
-        }
-        const field = target.dataset?.field;
-        const input = field ? target.ownerDocument.getElementById(field) : null;
-        if (!input) {
-          return false;
-        }
-        if (target.classList.contains("name-dice")) {
-          input.value = randomNameFor(input);
-        } else if (target.classList.contains("name-clear")) {
-          input.value = "";
-          input.focus();
-        } else {
-          return false;
-        }
-        return true;
       };
       var peekAndConfirm = async (entry, roomCode) => {
         treeloom_1.default.getChildrenByName("remote-code", entry)[0].element.value = roomCode;
@@ -23817,8 +24239,7 @@ var cloakfall = (() => {
       };
       var showRemoteEntry = (menu, roomCode = "") => {
         const entry = treeloom_1.default.getChildrenByClass("remote-entry", menu)[0];
-        (0, showLobby_1.show)(treeloom_1.default.getChildrenByClass("presets", menu)[0], false);
-        (0, showLobby_1.show)(entry, true);
+        (0, showLobby_1.showScreen)(menu, "remote-entry");
         if (roomCode) {
           void ((0, lobbySocket_1.storedSeat)(roomCode) ? takeSeatBack(menu, entry, roomCode) : peekAndConfirm(entry, roomCode));
           return;
@@ -23863,16 +24284,14 @@ var cloakfall = (() => {
         (0, wakeLock_1.keepAwake)(false);
         history.replaceState(null, "", location.pathname);
         pendingJoinCode = null;
-        (0, showLobby_1.show)(treeloom_1.default.getChildrenByClass("waiting-room", menu)[0], false);
         const entry = treeloom_1.default.getChildrenByClass("remote-entry", menu)[0];
         (0, showLobby_1.update)(treeloom_1.default.getChildrenByClass("remote-choice-status", entry)[0], {
           innerHTML: message
         });
-        (0, showLobby_1.show)(entry, Boolean(message));
+        (0, showLobby_1.showScreen)(menu, message ? "remote-entry" : "presets");
         if (message) {
           showSubPanel(entry, "remote-choice");
         }
-        (0, showLobby_1.show)(treeloom_1.default.getChildrenByClass("presets", menu)[0], !message);
       };
       var seatLost = (root, message) => {
         (0, remoteGame_1.leaveRemoteGame)(root);
@@ -23894,13 +24313,11 @@ var cloakfall = (() => {
         (0, lobbySocket_1.onBackToLobby)((newState) => returnToWaitingRoom(treeloom_1.default.getTopParentItem(menu), newState));
         (0, lobbySocket_1.connectLobbySocket)().once("gameUpdate", (firstUpdate) => (0, remoteGame_1.enterRemoteGame)(treeloom_1.default.getTopParentItem(menu), firstUpdate));
         renderRoomState(menu, state);
-        (0, showLobby_1.show)(treeloom_1.default.getChildrenByClass("presets", menu)[0], false);
-        (0, showLobby_1.show)(treeloom_1.default.getChildrenByClass("remote-entry", menu)[0], false);
-        (0, showLobby_1.show)(treeloom_1.default.getChildrenByClass("waiting-room", menu)[0], true);
+        (0, showLobby_1.showScreen)(menu, "waiting-room");
       };
       exports.enterWaitingRoom = enterWaitingRoom;
       var remoteListener = async (e, target) => {
-        if (nameFieldControl(e)) {
+        if ((0, nameFieldControl_1.default)(e)) {
           return;
         }
         const className = e.target.className;
@@ -23912,8 +24329,7 @@ var cloakfall = (() => {
           return;
         }
         if (className.includes("remote-back")) {
-          (0, showLobby_1.show)(entry, false);
-          (0, showLobby_1.show)(treeloom_1.default.getChildrenByClass("presets", menu)[0], true);
+          (0, showLobby_1.showScreen)(menu, "multi-choice");
           return;
         }
         if (className.includes("remote-sub-back")) {
@@ -23998,7 +24414,12 @@ var cloakfall = (() => {
           const waitingRoom = treeloom_1.default.getChildrenByClass("waiting-room", menu)[0];
           const hints = treeloom_1.default.getChildrenByName("waiting-room-hints", waitingRoom)[0].element.value;
           const robots = parseInt(treeloom_1.default.getChildrenByName("waiting-room-robots", waitingRoom)[0].element.value) || 0;
-          const ack = await (0, lobbySocket_1.startGame)(hints, robots);
+          const nameWhenDestroyed = treeloom_1.default.getChildrenByName("waiting-room-name-when-destroyed", waitingRoom)[0].element.checked;
+          const extraShot = treeloom_1.default.getChildrenByName("waiting-room-extra-shot", waitingRoom)[0].element.value;
+          const ack = await (0, lobbySocket_1.startGame)(hints, robots, {
+            nameWhenDestroyed,
+            extraShot
+          });
           if ("error" in ack) {
             (0, showLobby_1.update)(treeloom_1.default.getChildrenByClass("waiting-room-status", waitingRoom)[0], {
               innerHTML: ack.error
@@ -24127,10 +24548,13 @@ var cloakfall = (() => {
       var treeloom_1 = __importDefault(require_main3());
       var si_funciona_1 = __importDefault(require_main());
       var heatHint_1 = require_heatHint();
+      var scans_1 = require_scans();
+      var updatePlayerStats_1 = __importDefault(require_updatePlayerStats());
       var track_1 = require_track();
       var hintListener = (e, target) => {
         const player = treeloom_1.default.getParentsByClass("player", target)[0];
-        player.showHint = e.target.checked;
+        const wanted = e.target.checked;
+        player.showHint = wanted && (player.attacker ? (0, scans_1.useScan)(player) : (0, scans_1.scansLeft)(player) !== 0);
         (0, track_1.track)(`hint-checkbox-${player.showHint ? "on" : "off"}`, `Hint checkbox switched ${player.showHint ? "on" : "off"}`);
         treeloom_1.default.updateElement(si_funciona_1.default.mergeObjectsMutable(target, {
           attributes: {
@@ -24139,6 +24563,9 @@ var cloakfall = (() => {
         }));
         if (!player.attacker) {
           return;
+        }
+        if ((0, scans_1.scansLeft)(player) !== null) {
+          (0, updatePlayerStats_1.default)(player, "ATTACKER");
         }
         (0, heatHint_1.victimsOf)(player).forEach((victim) => player.showHint ? (0, heatHint_1.showHeatHint)(victim) : (0, heatHint_1.clearHeatHint)(victim));
       };
@@ -24189,6 +24616,10 @@ var cloakfall = (() => {
           humans,
           robots,
           firstGoesFirst
+        });
+        (0, gameOptions_1.setHouseRules)(parent, mode === "robots" ? gameOptions_1.NO_HOUSE_RULES : {
+          nameWhenDestroyed: treeloom_1.default.getChildrenByName("name-when-destroyed", mainForm)[0].element.checked,
+          extraShot: treeloom_1.default.getChildrenByName("extra-shot", mainForm)[0].element.value
         });
         (0, startNewGame_1.startNewGame)(parent, humans, robots, firstGoesFirst, hints);
         return false;
@@ -24269,7 +24700,9 @@ var cloakfall = (() => {
         const menu = treeloom_1.default.getChildrenByClass("main-menu", root.body)[0];
         (0, showLobby_1.showLobby)(menu, (0, gamePresets_1.presetForMode)((0, gameOptions_1.getGameMode)(root)), {
           ...(0, gameOptions_1.getGameSettings)(root),
-          hints: (0, gameOptions_1.getHintSetting)(root)
+          hints: (0, gameOptions_1.getHintSetting)(root),
+          nameWhenDestroyed: (0, gameOptions_1.getNameWhenDestroyed)(root),
+          extraShot: (0, gameOptions_1.getExtraShot)(root)
         });
         return root;
       };

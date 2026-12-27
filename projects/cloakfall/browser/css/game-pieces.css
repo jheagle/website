@@ -52,6 +52,13 @@
   max-width: calc(100% - 2rem);
   box-sizing: border-box;
 }
+.placement .name-field, .remote-ordering .name-field, .remote-placement-panel .name-field {
+  width: min(38rem, 100%);
+  margin: 0 auto 1rem;
+}
+.placement .name-field label, .remote-ordering .name-field label, .remote-placement-panel .name-field label {
+  display: block;
+}
 .placement button, .remote-ordering button, .remote-placement-panel button {
   font-size: 1.8rem;
   font-weight: 700;
@@ -71,6 +78,11 @@
   color: #888;
   background-color: #555;
   cursor: not-allowed;
+}
+.placement .name-dice, .placement .name-clear, .remote-ordering .name-dice, .remote-ordering .name-clear, .remote-placement-panel .name-dice, .remote-placement-panel .name-clear {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
 }
 .placement .placement-randomise, .placement .placement-clear, .placement .remote-placement-randomise, .placement .remote-placement-clear, .remote-ordering .placement-randomise, .remote-ordering .placement-clear, .remote-ordering .remote-placement-randomise, .remote-ordering .remote-placement-clear, .remote-placement-panel .placement-randomise, .remote-placement-panel .placement-clear, .remote-placement-panel .remote-placement-randomise, .remote-placement-panel .remote-placement-clear {
   background-color: transparent;
