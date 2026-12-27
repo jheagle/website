@@ -335,9 +335,9 @@ Generate the HTML documentation of a plain-JavaScript project with jsdoc, using 
 
 <MemberHeading id="lintsource" depth="3" name="lintSource" sig="lintSource" />
 
-<MemberMeta badges="static" sourceHref="/projects/js-build-tools/docs/source/functions/partials/lintsource-mjs/#L15" sourceLabel="lintSource.mjs:15" />
+<MemberMeta badges="static" sourceHref="/projects/js-build-tools/docs/source/functions/partials/lintsource-mjs/#L39" sourceLabel="lintSource.mjs:39" />
 
-Lint the project's source (srcPath, plus any extra folders in lint.include: .js, .mjs and .cjs, plus .ts when typescript.enabled) with neostandard and write the automatic fixes back in place. Shared by the sourceLint (build) and lint (standalone) tasks.
+Lint the project's source (srcPath, plus any extra folders in lint.include: .js, .mjs and .cjs, plus .ts when typescript.enabled) with neostandard and write the automatic fixes back in place; a file with nothing to fix isn't written at all. Shared by the sourceLint (build) and lint (standalone) tasks. Warns when it linted no files, so 0 errors isn't mistaken for a check that passed.
 
 **Parameters**
 
@@ -473,7 +473,7 @@ One ESLint instance is built from the first file's own cwd and reused for the re
 
 **Returns**
 
-- `stream.Transform` — With a `totals` property ({errors, warnings}), complete once the stream ends.
+- `stream.Transform` — With a `totals` property ({files, errors, warnings}), complete once the stream ends.
 
 <MemberHeading id="watchpage" depth="3" name="watchPage" sig="watchPage" />
 
