@@ -676,6 +676,8 @@ console.log(await mutations.read())                  // { added, removed, attrib
 
 Empty by default, so a project that never sets this lints `srcPath` only, as before. `node_modules` folders are always skipped (in `srcPath` too). List only hand-written code: a folder that holds generated output (`dist`, `browser`, or the project root `.`) would have that output linted and rewritten.
 
+When no files match at all, both tasks warn that nothing was linted. `.ts` files only count while `typescript.enabled` is on.
+
 ### Configure lint rule overrides (optional)
 
 `sourceLint` lints your real source directly (not the compiled dist/browser output) with [neostandard](https://github.com/neostandard/neostandard). Occasionally a rule is wrong for your project specifically, rather than something to fix in your code - for example a test which deliberately contains a string of literal `${...}` text (simulating another module's real source, not a mistaken non-template string), which trips neostandard's `no-template-curly-in-string` rule as a false positive. `lint.rules` layers ESLint rule overrides on top of neostandard's own rules, scoped to the same files neostandard itself lints:
