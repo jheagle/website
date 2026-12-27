@@ -18,7 +18,7 @@
 <div class="tsd-description">
 <div class="tsd-comment tsd-typography"><p>Every file in a folder of the database and the folders inside it, as paths inside the database (such as
 <code>users/1.json</code>), sorted. During a statement it counts what the statement has written or deleted (see withWriteSet).
-A folder that doesn't exist has no files. Node only.</p>
+A folder that doesn't exist has no files. The lock and the journal (see takeFileLock, commit) aren't the database's files. Node only.</p>
 </div>
 <div class="tsd-parameters">
 <h4 class="tsd-parameters-title">Parameters</h4>
@@ -28,7 +28,7 @@ A folder that doesn't exist has no files. Node only.</p>
 </div></li></ul></div>
 <h4 class="tsd-returns-title">Returns <span class="tsd-signature-type">Promise</span><span class="tsd-signature-symbol">&lt;</span><span class="tsd-signature-type">string</span><span class="tsd-signature-symbol">[]</span><span class="tsd-signature-symbol">&gt;</span></h4><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/jheagle/json-fs-query/blob/main/src/data/storage/listFiles.ts#L38">src/data/storage/listFiles.ts:38</a></li></ul></aside></div></li></ul></section></div>
+<li>Defined in <a href="https://github.com/jheagle/json-fs-query/blob/main/src/data/storage/listFiles.ts#L39">src/data/storage/listFiles.ts:39</a></li></ul></aside></div></li></ul></section></div>
 <div class="col-sidebar">
 <div class="page-menu">
 <div class="tsd-navigation settings">
