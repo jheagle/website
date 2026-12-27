@@ -14,9 +14,9 @@
 <section class="tsd-panel tsd-comment">
 <div class="tsd-comment tsd-typography"><p>The values a lobby is shown with: a preset's own defaults, unless told otherwise.</p>
 </div></section>
-<div class="tsd-signature"><span class="tsd-signature-keyword">interface</span> <span class="tsd-kind-interface">LobbyValues</span> <span class="tsd-signature-symbol">{</span><br/>    <a class="tsd-kind-property" href="#firstgoesfirst">firstGoesFirst</a><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">boolean</span><span class="tsd-signature-symbol">;</span><br/>    <a class="tsd-kind-property" href="#hints">hints</a><span class="tsd-signature-symbol">?:</span> <a href="../types/setup.HintSetting.html" class="tsd-signature-type tsd-kind-type-alias">HintSetting</a><span class="tsd-signature-symbol">;</span><br/>    <a class="tsd-kind-property" href="#humans">humans</a><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">number</span><span class="tsd-signature-symbol">;</span><br/>    <a class="tsd-kind-property" href="#robots">robots</a><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">number</span><span class="tsd-signature-symbol">;</span><br/><span class="tsd-signature-symbol">}</span></div><aside class="tsd-sources">
+<div class="tsd-signature"><span class="tsd-signature-keyword">interface</span> <span class="tsd-kind-interface">LobbyValues</span> <span class="tsd-signature-symbol">{</span><br/>    <a class="tsd-kind-property" href="#extrashot">extraShot</a><span class="tsd-signature-symbol">?:</span> <a href="../types/setup.ExtraShotSetting.html" class="tsd-signature-type tsd-kind-type-alias">ExtraShotSetting</a><span class="tsd-signature-symbol">;</span><br/>    <a class="tsd-kind-property" href="#firstgoesfirst">firstGoesFirst</a><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">boolean</span><span class="tsd-signature-symbol">;</span><br/>    <a class="tsd-kind-property" href="#hints">hints</a><span class="tsd-signature-symbol">?:</span> <a href="../types/setup.HintSetting.html" class="tsd-signature-type tsd-kind-type-alias">HintSetting</a><span class="tsd-signature-symbol">;</span><br/>    <a class="tsd-kind-property" href="#humans">humans</a><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">number</span><span class="tsd-signature-symbol">;</span><br/>    <a class="tsd-kind-property" href="#namewhendestroyed">nameWhenDestroyed</a><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">boolean</span><span class="tsd-signature-symbol">;</span><br/>    <a class="tsd-kind-property" href="#robots">robots</a><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">number</span><span class="tsd-signature-symbol">;</span><br/><span class="tsd-signature-symbol">}</span></div><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/jheagle/cloakfall/blob/36f0f7e1225b0a6748306047f789aecb32753886/src/setup/showLobby.ts#L25">src/setup/showLobby.ts:25</a></li></ul></aside>
+<li>Defined in <a href="https://github.com/jheagle/cloakfall/blob/e2fef7921467670196059f27c2e7202dfff5d31e/src/setup/showLobby.ts#L38">src/setup/showLobby.ts:38</a></li></ul></aside>
 <section class="tsd-panel-group tsd-index-group">
 <section class="tsd-panel tsd-index-panel">
 <details class="tsd-index-content tsd-accordion" open><summary class="tsd-accordion-summary tsd-index-summary"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><use href="../assets/icons.svg#icon-chevronDown"></use></svg>
@@ -24,34 +24,46 @@
 <div class="tsd-accordion-details">
 <section class="tsd-index-section">
 <h3 class="tsd-index-heading tsd-anchor-link" id="properties">Properties<a href="#properties" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
-<div class="tsd-index-list"><a href="#firstgoesfirst" class="tsd-index-link"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property"><use href="../assets/icons.svg#icon-1024"></use></svg><span>first<wbr/>Goes<wbr/>First?</span></a>
+<div class="tsd-index-list"><a href="#extrashot" class="tsd-index-link"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property"><use href="../assets/icons.svg#icon-1024"></use></svg><span>extra<wbr/>Shot?</span></a>
+<a href="#firstgoesfirst" class="tsd-index-link"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property"><use href="../assets/icons.svg#icon-1024"></use></svg><span>first<wbr/>Goes<wbr/>First?</span></a>
 <a href="#hints" class="tsd-index-link"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property"><use href="../assets/icons.svg#icon-1024"></use></svg><span>hints?</span></a>
 <a href="#humans" class="tsd-index-link"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property"><use href="../assets/icons.svg#icon-1024"></use></svg><span>humans?</span></a>
+<a href="#namewhendestroyed" class="tsd-index-link"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property"><use href="../assets/icons.svg#icon-1024"></use></svg><span>name<wbr/>When<wbr/>Destroyed?</span></a>
 <a href="#robots" class="tsd-index-link"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property"><use href="../assets/icons.svg#icon-1024"></use></svg><span>robots?</span></a>
 </div></section></div></details></section></section>
 <details class="tsd-panel-group tsd-member-group tsd-accordion" open><summary class="tsd-accordion-summary" data-key="section-Properties"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><use href="../assets/icons.svg#icon-chevronDown"></use></svg>
 <h2 class="tsd-anchor-link" id="properties-1">Properties<a href="#properties-1" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h2></summary>
 <section>
 <section class="tsd-panel tsd-member">
+<h3 class="tsd-anchor-link" id="extrashot"><code class="tsd-tag">Optional</code><span>extra<wbr/>Shot</span><a href="#extrashot" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
+<div class="tsd-signature"><span class="tsd-kind-property">extraShot</span><span class="tsd-signature-symbol">?:</span> <a href="../types/setup.ExtraShotSetting.html" class="tsd-signature-type tsd-kind-type-alias">ExtraShotSetting</a></div><aside class="tsd-sources">
+<ul>
+<li>Defined in <a href="https://github.com/jheagle/cloakfall/blob/e2fef7921467670196059f27c2e7202dfff5d31e/src/setup/showLobby.ts#L44">src/setup/showLobby.ts:44</a></li></ul></aside></section>
+<section class="tsd-panel tsd-member">
 <h3 class="tsd-anchor-link" id="firstgoesfirst"><code class="tsd-tag">Optional</code><span>first<wbr/>Goes<wbr/>First</span><a href="#firstgoesfirst" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">firstGoesFirst</span><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">boolean</span></div><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/jheagle/cloakfall/blob/36f0f7e1225b0a6748306047f789aecb32753886/src/setup/showLobby.ts#L28">src/setup/showLobby.ts:28</a></li></ul></aside></section>
+<li>Defined in <a href="https://github.com/jheagle/cloakfall/blob/e2fef7921467670196059f27c2e7202dfff5d31e/src/setup/showLobby.ts#L41">src/setup/showLobby.ts:41</a></li></ul></aside></section>
 <section class="tsd-panel tsd-member">
 <h3 class="tsd-anchor-link" id="hints"><code class="tsd-tag">Optional</code><span>hints</span><a href="#hints" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">hints</span><span class="tsd-signature-symbol">?:</span> <a href="../types/setup.HintSetting.html" class="tsd-signature-type tsd-kind-type-alias">HintSetting</a></div><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/jheagle/cloakfall/blob/36f0f7e1225b0a6748306047f789aecb32753886/src/setup/showLobby.ts#L29">src/setup/showLobby.ts:29</a></li></ul></aside></section>
+<li>Defined in <a href="https://github.com/jheagle/cloakfall/blob/e2fef7921467670196059f27c2e7202dfff5d31e/src/setup/showLobby.ts#L42">src/setup/showLobby.ts:42</a></li></ul></aside></section>
 <section class="tsd-panel tsd-member">
 <h3 class="tsd-anchor-link" id="humans"><code class="tsd-tag">Optional</code><span>humans</span><a href="#humans" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">humans</span><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">number</span></div><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/jheagle/cloakfall/blob/36f0f7e1225b0a6748306047f789aecb32753886/src/setup/showLobby.ts#L26">src/setup/showLobby.ts:26</a></li></ul></aside></section>
+<li>Defined in <a href="https://github.com/jheagle/cloakfall/blob/e2fef7921467670196059f27c2e7202dfff5d31e/src/setup/showLobby.ts#L39">src/setup/showLobby.ts:39</a></li></ul></aside></section>
+<section class="tsd-panel tsd-member">
+<h3 class="tsd-anchor-link" id="namewhendestroyed"><code class="tsd-tag">Optional</code><span>name<wbr/>When<wbr/>Destroyed</span><a href="#namewhendestroyed" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
+<div class="tsd-signature"><span class="tsd-kind-property">nameWhenDestroyed</span><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">boolean</span></div><aside class="tsd-sources">
+<ul>
+<li>Defined in <a href="https://github.com/jheagle/cloakfall/blob/e2fef7921467670196059f27c2e7202dfff5d31e/src/setup/showLobby.ts#L43">src/setup/showLobby.ts:43</a></li></ul></aside></section>
 <section class="tsd-panel tsd-member">
 <h3 class="tsd-anchor-link" id="robots"><code class="tsd-tag">Optional</code><span>robots</span><a href="#robots" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">robots</span><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">number</span></div><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/jheagle/cloakfall/blob/36f0f7e1225b0a6748306047f789aecb32753886/src/setup/showLobby.ts#L27">src/setup/showLobby.ts:27</a></li></ul></aside></section></section></details></div>
+<li>Defined in <a href="https://github.com/jheagle/cloakfall/blob/e2fef7921467670196059f27c2e7202dfff5d31e/src/setup/showLobby.ts#L40">src/setup/showLobby.ts:40</a></li></ul></aside></section></section></details></div>
 <div class="col-sidebar">
 <div class="page-menu">
 <div class="tsd-navigation settings">
@@ -68,7 +80,7 @@
 <h3>On This Page</h3></summary>
 <div class="tsd-accordion-details">
 <details open class="tsd-accordion tsd-page-navigation-section"><summary class="tsd-accordion-summary" data-key="section-Properties"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><use href="../assets/icons.svg#icon-chevronDown"></use></svg>Properties</summary>
-<div><a href="#firstgoesfirst"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property"><use href="../assets/icons.svg#icon-1024"></use></svg><span>first<wbr/>Goes<wbr/>First</span></a><a href="#hints"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property"><use href="../assets/icons.svg#icon-1024"></use></svg><span>hints</span></a><a href="#humans"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property"><use href="../assets/icons.svg#icon-1024"></use></svg><span>humans</span></a><a href="#robots"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property"><use href="../assets/icons.svg#icon-1024"></use></svg><span>robots</span></a></div></details></div></details></div>
+<div><a href="#extrashot"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property"><use href="../assets/icons.svg#icon-1024"></use></svg><span>extra<wbr/>Shot</span></a><a href="#firstgoesfirst"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property"><use href="../assets/icons.svg#icon-1024"></use></svg><span>first<wbr/>Goes<wbr/>First</span></a><a href="#hints"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property"><use href="../assets/icons.svg#icon-1024"></use></svg><span>hints</span></a><a href="#humans"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property"><use href="../assets/icons.svg#icon-1024"></use></svg><span>humans</span></a><a href="#namewhendestroyed"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property"><use href="../assets/icons.svg#icon-1024"></use></svg><span>name<wbr/>When<wbr/>Destroyed</span></a><a href="#robots"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property"><use href="../assets/icons.svg#icon-1024"></use></svg><span>robots</span></a></div></details></div></details></div>
 <div class="site-menu">
 <nav class="tsd-navigation"><a href="../modules.html">cloakfall</a>
 <ul class="tsd-small-nested-navigation" id="tsd-nav-container">

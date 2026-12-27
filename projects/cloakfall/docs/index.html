@@ -60,13 +60,12 @@ players can see, plus one line counting dependency, tooling and docs updates. To
 <code>release-notes/&lt;version&gt;.md</code> before releasing. Preview: <code>node scripts/release-notes.js v&lt;last&gt; &lt;new&gt;</code>.</p>
 <p>After the release:</p>
 <ol>
-<li><strong>Website copy.</strong> The website checkout must sit next to this repo (<code>../joshuaheagle.local</code>). <code>npm run build</code> doesn't
-copy, so:<pre><code><span class="hl-0">npm</span><span class="hl-1"> </span><span class="hl-0">run</span><span class="hl-1"> </span><span class="hl-0">build</span><span class="hl-1"> &amp;&amp; </span><span class="hl-0">npx</span><span class="hl-1"> </span><span class="hl-0">gulp</span><span class="hl-1"> </span><span class="hl-0">copyFiles</span><span class="hl-1"> &amp;&amp; </span><span class="hl-0">npm</span><span class="hl-1"> </span><span class="hl-0">run</span><span class="hl-1"> </span><span class="hl-0">docs</span><br/><span class="hl-0">cd</span><span class="hl-1"> ../</span><span class="hl-0">joshuaheagle</span><span class="hl-1">.</span><span class="hl-0">local</span><span class="hl-1"> &amp;&amp; </span><span class="hl-0">npm</span><span class="hl-1"> </span><span class="hl-0">run</span><span class="hl-1"> </span><span class="hl-2">build</span><span class="hl-1">:</span><span class="hl-0">fingerprint</span><span class="hl-1"> &amp;&amp; </span><span class="hl-0">npm</span><span class="hl-1"> </span><span class="hl-0">test</span>
+<li><strong>Website copy.</strong> The website checkout must sit next to this repo (<code>../joshuaheagle.local</code>), up to date and with its
+packages installed. Then:<pre><code><span class="hl-0">npm</span><span class="hl-1"> </span><span class="hl-0">run</span><span class="hl-1"> </span><span class="hl-0">site</span><br/><span class="hl-0">cd</span><span class="hl-1"> ../</span><span class="hl-0">joshuaheagle</span><span class="hl-1">.</span><span class="hl-0">local</span><span class="hl-1"> &amp;&amp; </span><span class="hl-0">npm</span><span class="hl-1"> </span><span class="hl-0">test</span>
 </code><button>Copy</button></pre>
 
-<code>copyFiles</code> also copies this repo's <code>status.html</code>, which has no lobby tag: put the <code>cloakfall-lobby</code> meta tag
-(above) back in the site's <code>projects/cloakfall/status.html</code>, or the status page always says the server is down
-(CLOA-37). The website's <code>npm test</code> fails until it's there.
+It builds the game, copies it, makes the docs and updates the links in <code>play.html</code> to the new files. <code>status.html</code>
+gets the lobby server's address from the site's <code>play.html</code>, so nothing needs editing by hand.
 Open a website PR with <code>projects/cloakfall/</code> (bundle, CSS, <code>play.html</code> fingerprints, docs). Once it's merged, check
 <code>play.html</code> loads the new <code>cloakfall.js?v=...</code> and the bundle's <code>exports.version</code> is the new version.</li>
 <li><strong>Lobby server</strong> (<code>cloakfall.joshuaheagle.com</code>: a VPS running this repo's <code>Dockerfile</code> behind a reverse proxy). On
