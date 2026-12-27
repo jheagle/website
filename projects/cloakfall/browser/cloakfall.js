@@ -13604,7 +13604,9 @@ var cloakfall = (() => {
             // the bar kept the game in play and left the drawer and banner over the final score)
             "data-turn": status === "WINNER" ? "winner" : player.attacker ? "attacker" : "",
             // Extra shots this turn, for the turn banner (view/turnBanner.ts)
-            "data-extra-shots": String(player.attacker ? player.extraShots : 0)
+            "data-extra-shots": String(player.attacker ? player.extraShots : 0),
+            // Shots left in Salvo, 0 without it
+            "data-shots-left": String(player.attacker ? player.shotsLeft : 0)
           },
           children: [{
             nodeName: "span",
@@ -13912,6 +13914,26 @@ var cloakfall = (() => {
     }
   });
 
+  // dist/robot/riskyTarget.js
+  var require_riskyTarget = __commonJS({
+    "dist/robot/riskyTarget.js"(exports) {
+      "use strict";
+      init_process();
+      Object.defineProperty(exports, "__esModule", {
+        value: true
+      });
+      var riskyTarget = (heat, random = Math.random()) => {
+        const weights = heat.map(({
+          intensity
+        }) => intensity ** 2);
+        let left = random * weights.reduce((sum, weight) => sum + weight, 0);
+        const index = weights.findIndex((weight) => (left -= weight) < 0);
+        return heat[index === -1 ? heat.length - 1 : index].point;
+      };
+      exports.default = riskyTarget;
+    }
+  });
+
   // dist/robot/selectTargetCoordinate.js
   var require_selectTargetCoordinate = __commonJS({
     "dist/robot/selectTargetCoordinate.js"(exports) {
@@ -13930,12 +13952,14 @@ var cloakfall = (() => {
       var filterAdjacentPoints_1 = __importDefault(require_filterAdjacentPoints());
       var getAllNonHitCells_1 = __importDefault(require_getAllNonHitCells());
       var densityTargets_1 = require_densityTargets();
-      var selectTargetCoordinate = (victim) => {
+      var riskyTarget_1 = __importDefault(require_riskyTarget());
+      var selectTargetCoordinate = (victim, isRisky = false) => {
         const {
+          heat,
           targets
         } = (0, densityTargets_1.densityChoices)(victim);
         const finalTargets = targets.length ? targets : (0, getAllNonHitCells_1.default)(victim.board).filter((t) => (0, filterAdjacentPoints_1.default)(t));
-        const target = finalTargets[si_funciona_1.default.randomInteger(finalTargets.length)];
+        const target = isRisky && heat.length ? (0, riskyTarget_1.default)(heat) : finalTargets[si_funciona_1.default.randomInteger(finalTargets.length)];
         return treeloom_matrix_1.default.getDomItemFromPoint(target, victim.board);
       };
       exports.default = selectTargetCoordinate;
@@ -13955,7 +13979,7 @@ var cloakfall = (() => {
       Object.defineProperty(exports, "__esModule", {
         value: true
       });
-      exports.hitChanceRule = exports.eliminationRule = exports.remainingHitPoints = void 0;
+      exports.hitChanceRule = exports.anyoneRule = exports.leaderRule = exports.eliminationRule = exports.remainingHitPoints = void 0;
       var si_funciona_1 = __importDefault(require_main());
       var densityTargets_1 = require_densityTargets();
       var remainingHitPoints = (player) => player.shipFleet.filter((ship) => ship.status > 0).reduce((total, ship) => total + ship.parts.filter((part) => !part.isHit).length, 0);
@@ -13972,6 +13996,10 @@ var cloakfall = (() => {
       var pickOne = (players) => players[si_funciona_1.default.randomInteger(players.length)];
       var eliminationRule = (players) => pickOne(best(afloat(players), exports.remainingHitPoints));
       exports.eliminationRule = eliminationRule;
+      var leaderRule = (players) => pickOne(best(afloat(players), exports.remainingHitPoints, true));
+      exports.leaderRule = leaderRule;
+      var anyoneRule = (players) => pickOne(afloat(players));
+      exports.anyoneRule = anyoneRule;
       var hitChanceRule = (players) => pickOne(best(afloat(players), densityTargets_1.bestHitChance, true));
       exports.hitChanceRule = hitChanceRule;
     }
@@ -13991,6 +14019,32 @@ var cloakfall = (() => {
     }
   });
 
+  // dist/robot/victimRuleFor.js
+  var require_victimRuleFor = __commonJS({
+    "dist/robot/victimRuleFor.js"(exports) {
+      "use strict";
+      init_process();
+      Object.defineProperty(exports, "__esModule", {
+        value: true
+      });
+      var victimRules_1 = require_victimRules();
+      var BOLD_AFTER = 2;
+      var victimRuleFor = (robot) => {
+        switch (robot.robotStyle) {
+          case "rival":
+            return victimRules_1.leaderRule;
+          case "gambler":
+            return victimRules_1.anyoneRule;
+          case "bolder":
+            return robot.shipFleet.filter((ship) => ship.status <= 0).length >= BOLD_AFTER ? victimRules_1.leaderRule : victimRules_1.eliminationRule;
+          default:
+            return victimRules_1.eliminationRule;
+        }
+      };
+      exports.default = victimRuleFor;
+    }
+  });
+
   // dist/robot/computerAttack.js
   var require_computerAttack = __commonJS({
     "dist/robot/computerAttack.js"(exports) {
@@ -14004,23 +14058,25 @@ var cloakfall = (() => {
       Object.defineProperty(exports, "__esModule", {
         value: true
       });
-      exports.ROBOT_TURN_MS = void 0;
+      exports.ROBOT_NEXT_SHOT_MS = exports.ROBOT_TURN_MS = void 0;
       var attackFleet_1 = __importDefault(require_attackFleet());
       var attackLock_1 = __importDefault(require_attackLock());
       var queue_1 = __importDefault(require_queue());
       var selectTargetCoordinate_1 = __importDefault(require_selectTargetCoordinate());
       var selectTargetPlayer_1 = __importDefault(require_selectTargetPlayer());
+      var victimRuleFor_1 = __importDefault(require_victimRuleFor());
       exports.ROBOT_TURN_MS = 1200;
-      var computerAttack = (player, players) => {
+      exports.ROBOT_NEXT_SHOT_MS = 600;
+      var computerAttack = (player, players, wait = exports.ROBOT_TURN_MS) => {
         const opponents = players.filter((p) => !p.attacker);
-        const victim = (0, selectTargetPlayer_1.default)(opponents);
+        const victim = (0, selectTargetPlayer_1.default)(opponents, (0, victimRuleFor_1.default)(player));
         const attackLock = (0, attackLock_1.default)(player);
         attackLock.isLocked = true;
-        const target = (0, selectTargetCoordinate_1.default)(victim);
+        const target = (0, selectTargetCoordinate_1.default)(victim, player.robotStyle === "gambler");
         (0, queue_1.default)(player, () => {
           attackLock.isLocked = false;
           return (0, attackFleet_1.default)(target);
-        }, exports.ROBOT_TURN_MS);
+        }, wait);
         return players;
       };
       exports.default = computerAttack;
@@ -14567,6 +14623,36 @@ var cloakfall = (() => {
     }
   });
 
+  // dist/attack/salvoShots.js
+  var require_salvoShots = __commonJS({
+    "dist/attack/salvoShots.js"(exports) {
+      "use strict";
+      init_process();
+      var __importDefault = function(mod) {
+        return mod && mod.__esModule ? mod : {
+          "default": mod
+        };
+      };
+      Object.defineProperty(exports, "__esModule", {
+        value: true
+      });
+      exports.EVEN_START_SHOTS = void 0;
+      var treeloom_1 = __importDefault(require_main3());
+      var gameOptions_1 = require_gameOptions();
+      exports.EVEN_START_SHOTS = 3;
+      var salvoShots = (player) => {
+        const rule = (0, gameOptions_1.getExtraShot)(player);
+        if (rule !== "salvo" && rule !== "salvo-even") {
+          return 0;
+        }
+        const ships = player.shipFleet.filter((ship) => ship.parts.some((part) => !part.isHit)).length;
+        const players = treeloom_1.default.getParentsByClass("boards", player)[0].children;
+        return rule === "salvo-even" && players.every((other) => !other.turnCnt) ? Math.min(exports.EVEN_START_SHOTS, ships) : ships;
+      };
+      exports.default = salvoShots;
+    }
+  });
+
   // dist/attack/randomAttack.js
   var require_randomAttack = __commonJS({
     "dist/attack/randomAttack.js"(exports) {
@@ -14619,6 +14705,10 @@ var cloakfall = (() => {
         }
         if (attacker.extraShots) {
           return attacker.own ? `Hit! Shoot again, ${attacker.name}` : `${attacker.name} hit and fires again`;
+        }
+        if (attacker.shotsLeft) {
+          const left = `${attacker.shotsLeft} ${attacker.shotsLeft === 1 ? "shot" : "shots"} left`;
+          return attacker.own ? `Your turn, ${attacker.name}: ${left}` : `${attacker.name} is firing: ${left}`;
         }
         if (attacker.own) {
           return players.filter((player) => player.target).length > 1 ? `Your turn, ${attacker.name}: choose a target` : `Your turn, ${attacker.name}`;
@@ -14677,7 +14767,7 @@ var cloakfall = (() => {
             text.textContent = words;
           }
           element.style.setProperty("--player-colour", attacker?.colour ?? "");
-          const key = attacker ? `${attacker.id}:${String(attacker.own)}:${attacker.extraShots ?? 0}` : attackerKey;
+          const key = attacker ? `${attacker.id}:${String(attacker.own)}:${attacker.extraShots ?? 0}:${attacker.shotsLeft ?? 0}` : attackerKey;
           if (attacker && key !== attackerKey) {
             attackerKey = key;
             element.classList.remove("is-new");
@@ -14822,6 +14912,7 @@ var cloakfall = (() => {
       var scans_1 = require_scans();
       var heatHint_1 = require_heatHint();
       var validTargets_1 = require_validTargets();
+      var salvoShots_1 = __importDefault(require_salvoShots());
       var localTurnTimer_1 = require_localTurnTimer();
       var ATTACKER_LOCK_MS = 100;
       var countShot = (player, hitShip = false, sunkShip = 0) => {
@@ -14878,6 +14969,7 @@ var cloakfall = (() => {
           }
           (0, exports.applyTurnView)(player);
           player.extraShots = 0;
+          player.shotsLeft = (0, salvoShots_1.default)(player);
           ++player.turnCnt;
         } else {
           (0, queue_1.default)(player, () => {
@@ -14927,6 +15019,49 @@ var cloakfall = (() => {
     "dist/attack/extraShot.js"(exports) {
       "use strict";
       init_process();
+      var __createBinding = Object.create ? function(o, m, k, k2) {
+        if (k2 === void 0) k2 = k;
+        var desc = Object.getOwnPropertyDescriptor(m, k);
+        if (!desc || ("get" in desc ? !m.__esModule : desc.writable || desc.configurable)) {
+          desc = {
+            enumerable: true,
+            get: function() {
+              return m[k];
+            }
+          };
+        }
+        Object.defineProperty(o, k2, desc);
+      } : function(o, m, k, k2) {
+        if (k2 === void 0) k2 = k;
+        o[k2] = m[k];
+      };
+      var __setModuleDefault = Object.create ? function(o, v) {
+        Object.defineProperty(o, "default", {
+          enumerable: true,
+          value: v
+        });
+      } : function(o, v) {
+        o["default"] = v;
+      };
+      var __importStar = /* @__PURE__ */ (function() {
+        var ownKeys = function(o) {
+          ownKeys = Object.getOwnPropertyNames || function(o2) {
+            var ar = [];
+            for (var k in o2) if (Object.prototype.hasOwnProperty.call(o2, k)) ar[ar.length] = k;
+            return ar;
+          };
+          return ownKeys(o);
+        };
+        return function(mod) {
+          if (mod && mod.__esModule) return mod;
+          var result = {};
+          if (mod != null) {
+            for (var k = ownKeys(mod), i = 0; i < k.length; i++) if (k[i] !== "default") __createBinding(result, mod, k[i]);
+          }
+          __setModuleDefault(result, mod);
+          return result;
+        };
+      })();
       var __importDefault = function(mod) {
         return mod && mod.__esModule ? mod : {
           "default": mod
@@ -14935,29 +15070,33 @@ var cloakfall = (() => {
       Object.defineProperty(exports, "__esModule", {
         value: true
       });
-      exports.keepTurn = exports.earnsExtraShot = void 0;
+      exports.keepTurn = exports.hasAnotherShot = void 0;
       var treeloom_1 = __importDefault(require_main3());
       var queue_1 = __importDefault(require_queue());
       var updatePlayerStats_1 = __importDefault(require_updatePlayerStats());
-      var computerAttack_1 = __importDefault(require_computerAttack());
+      var computerAttack_1 = __importStar(require_computerAttack());
       var updatePlayer_1 = require_updatePlayer();
       var heatHint_1 = require_heatHint();
       var validTargets_1 = require_validTargets();
       var gameOptions_1 = require_gameOptions();
       var gameSession_1 = require_gameSession();
       var localTurnTimer_1 = require_localTurnTimer();
-      var earnsExtraShot = (shooter, hitShip) => {
+      var hasAnotherShot = (shooter, hitShip) => {
         const rule = (0, gameOptions_1.getExtraShot)(shooter);
-        return hitShip && (rule === "until-miss" || rule === "one" && shooter.extraShots === 0);
+        return shooter.shotsLeft > 1 || hitShip && (rule === "until-miss" || rule === "one" && shooter.extraShots === 0);
       };
-      exports.earnsExtraShot = earnsExtraShot;
-      var keepTurn = (shooter, sunkShip, players) => {
-        (0, updatePlayer_1.countShot)(shooter, true, sunkShip);
-        ++shooter.extraShots;
+      exports.hasAnotherShot = hasAnotherShot;
+      var keepTurn = (shooter, hitShip, sunkShip, players) => {
+        (0, updatePlayer_1.countShot)(shooter, hitShip, sunkShip);
+        if (shooter.shotsLeft) {
+          --shooter.shotsLeft;
+        } else {
+          ++shooter.extraShots;
+        }
         (0, updatePlayer_1.applyTurnView)(shooter);
         (0, localTurnTimer_1.syncLocalTurnTimer)(shooter);
         if (shooter.isRobot) {
-          (0, queue_1.default)(shooter, computerAttack_1.default, 0, shooter, players);
+          (0, queue_1.default)(shooter, computerAttack_1.default, 0, shooter, players, shooter.shotsLeft ? computerAttack_1.ROBOT_NEXT_SHOT_MS : computerAttack_1.ROBOT_TURN_MS);
         }
         (0, queue_1.default)(shooter, () => (0, updatePlayerStats_1.default)(shooter, "ATTACKER"), 0);
         if (shooter.isRobot) {
@@ -15004,8 +15143,8 @@ var cloakfall = (() => {
       var updateScore = (hitShip, sunkShip, players) => {
         players = players.filter((p) => p.status > 0);
         const shooter = players.reduce((p1, p2) => p1.attacker ? p1 : p2);
-        if (players.length > 1 && (0, extraShot_1.earnsExtraShot)(shooter, hitShip)) {
-          (0, extraShot_1.keepTurn)(shooter, sunkShip, players);
+        if (players.length > 1 && (0, extraShot_1.hasAnotherShot)(shooter, hitShip)) {
+          (0, extraShot_1.keepTurn)(shooter, hitShip, sunkShip, players);
           return players;
         }
         const passTurn = () => {
@@ -21563,7 +21702,7 @@ var cloakfall = (() => {
       Object.defineProperty(exports, "__esModule", {
         value: true
       });
-      exports.sendGameAction = exports.onBackToLobby = exports.hostGameAction = exports.offGameUpdate = exports.onGameUpdate = exports.startGame = exports.onRoomClosed = exports.onRoomUpdate = exports.joinRoom = exports.peekRoom = exports.createRoom = exports.onSeatTaken = exports.resumeSeat = exports.disconnectLobbySocket = exports.setLobbyTimeout = exports.UNREACHABLE_ERROR = exports.connectLobbySocket = exports.onReconnect = exports.getSeatId = exports.storedSeat = exports.SEAT_STORAGE_KEY = exports.lobbyUrl = exports.configuredLobbyUrl = exports.LOBBY_META_NAME = exports.LOBBY_PORT = void 0;
+      exports.sendGameAction = exports.onBackToLobby = exports.hostGameAction = exports.offGameUpdate = exports.onGameUpdate = exports.startGame = exports.sendRoomSettings = exports.onRoomClosed = exports.onRoomUpdate = exports.joinRoom = exports.peekRoom = exports.createRoom = exports.onSeatTaken = exports.resumeSeat = exports.disconnectLobbySocket = exports.setLobbyTimeout = exports.UNREACHABLE_ERROR = exports.connectLobbySocket = exports.onReconnect = exports.getSeatId = exports.storedSeat = exports.SEAT_STORAGE_KEY = exports.lobbyUrl = exports.configuredLobbyUrl = exports.LOBBY_META_NAME = exports.LOBBY_PORT = void 0;
       var socket_io_client_1 = require_cjs5();
       exports.LOBBY_PORT = 3002;
       exports.LOBBY_META_NAME = "cloakfall-lobby";
@@ -21712,6 +21851,10 @@ var cloakfall = (() => {
         (0, exports.connectLobbySocket)().off("roomClosed").on("roomClosed", callback);
       };
       exports.onRoomClosed = onRoomClosed;
+      var sendRoomSettings = (settings) => {
+        (0, exports.connectLobbySocket)().emit("roomSettings", settings);
+      };
+      exports.sendRoomSettings = sendRoomSettings;
       var startGame = (hints, robots = 0, rules = {}) => request("startGame", {
         hints,
         robots,
@@ -21982,10 +22125,44 @@ var cloakfall = (() => {
         value: true
       });
       exports.releaseNotesUrl = exports.RELEASES_URL = exports.version = void 0;
-      exports.version = "3.3.0";
+      exports.version = "3.4.0";
       exports.RELEASES_URL = "https://github.com/jheagle/cloakfall/releases";
       var releaseNotesUrl = (forVersion = exports.version) => `${exports.RELEASES_URL}/tag/v${forVersion}`;
       exports.releaseNotesUrl = releaseNotesUrl;
+    }
+  });
+
+  // dist/setup/gameChoices.js
+  var require_gameChoices = __commonJS({
+    "dist/setup/gameChoices.js"(exports) {
+      "use strict";
+      init_process();
+      Object.defineProperty(exports, "__esModule", {
+        value: true
+      });
+      exports.describeSettings = exports.EXTRA_SHOT_LABELS = exports.HINT_LABELS = void 0;
+      exports.HINT_LABELS = {
+        off: "Off",
+        optional: "Optional (each player chooses)",
+        "limit-5": "5 scans each",
+        "limit-3": "3 scans each",
+        "limit-1": "1 scan each",
+        on: "On for everyone"
+      };
+      exports.EXTRA_SHOT_LABELS = {
+        off: "One",
+        one: "One more after a hit",
+        "until-miss": "Until you miss",
+        salvo: "Salvo: one for each ship you have left",
+        "salvo-even": "Salvo, but only 3 on the first turn"
+      };
+      var describeSettings = ({
+        hints,
+        robots,
+        nameWhenDestroyed,
+        extraShot
+      }) => [`Sensor scans (hints): ${exports.HINT_LABELS[hints]}`, `Shots each turn: ${exports.EXTRA_SHOT_LABELS[extraShot]}`, ...nameWhenDestroyed ? ["Ships are named only when destroyed"] : [], `Robots: ${robots || "none"}`];
+      exports.describeSettings = describeSettings;
     }
   });
 
@@ -22005,70 +22182,28 @@ var cloakfall = (() => {
       var treeloom_1 = __importDefault(require_main3());
       var version_1 = require_version();
       var credits_1 = require_credits();
+      var gameChoices_1 = require_gameChoices();
       var nameField_1 = __importDefault(require_nameField());
       var listener = (listenerFunc) => [{
         listenerFunc,
         listenerArgs: {},
         listenerOptions: false
       }];
-      var hintOptions = () => [{
+      var options = (labels, chosen) => Object.entries(labels).map(([value, label]) => ({
         nodeName: "option",
         attributes: {
-          value: "off",
-          innerHTML: "Off"
+          value,
+          ...value === chosen ? {
+            selected: true
+          } : {},
+          innerHTML: label
         }
-      }, {
-        nodeName: "option",
-        attributes: {
-          value: "optional",
-          selected: true,
-          innerHTML: "Optional (each player chooses)"
-        }
-      }, {
-        nodeName: "option",
-        attributes: {
-          value: "limit-5",
-          innerHTML: "5 scans each"
-        }
-      }, {
-        nodeName: "option",
-        attributes: {
-          value: "limit-3",
-          innerHTML: "3 scans each"
-        }
-      }, {
-        nodeName: "option",
-        attributes: {
-          value: "limit-1",
-          innerHTML: "1 scan each"
-        }
-      }, {
-        nodeName: "option",
-        attributes: {
-          value: "on",
-          innerHTML: "On for everyone"
-        }
-      }];
-      var extraShotOptions = () => [{
-        nodeName: "option",
-        attributes: {
-          value: "off",
-          selected: true,
-          innerHTML: "No"
-        }
-      }, {
-        nodeName: "option",
-        attributes: {
-          value: "one",
-          innerHTML: "One extra shot"
-        }
-      }, {
-        nodeName: "option",
-        attributes: {
-          value: "until-miss",
-          innerHTML: "Until you miss"
-        }
-      }];
+      }));
+      var hintOptions = () => options(gameChoices_1.HINT_LABELS, "optional");
+      var extraShotOptions = () => options(gameChoices_1.EXTRA_SHOT_LABELS, "off");
+      var tellsGuests = {
+        change: listener("remoteListener")
+      };
       var mainMenu = () => treeloom_1.default.createDomItem({
         nodeName: "div",
         attributes: {
@@ -22408,141 +22543,164 @@ var cloakfall = (() => {
                   display: "none"
                 }
               },
-              children: [{
-                nodeName: "h2",
-                attributes: {
-                  className: "lobby-title",
-                  innerHTML: "Waiting Room"
-                }
-              }, {
-                nodeName: "div",
-                attributes: {
-                  className: "waiting-room-name"
-                }
-              }, {
-                nodeName: "div",
-                attributes: {
-                  className: "waiting-room-code"
-                }
-              }, {
-                nodeName: "ul",
-                attributes: {
-                  className: "waiting-room-players"
-                }
-              }, {
-                nodeName: "div",
-                attributes: {
-                  className: "waiting-room-host-controls",
-                  style: {
-                    display: "none"
+              children: [
+                {
+                  nodeName: "h2",
+                  attributes: {
+                    className: "lobby-title",
+                    innerHTML: "Waiting Room"
                   }
                 },
-                children: [{
+                {
                   nodeName: "div",
                   attributes: {
-                    className: "form-group"
+                    className: "waiting-room-name"
+                  }
+                },
+                {
+                  nodeName: "div",
+                  attributes: {
+                    className: "waiting-room-code"
+                  }
+                },
+                {
+                  nodeName: "ul",
+                  attributes: {
+                    className: "waiting-room-players"
+                  }
+                },
+                {
+                  nodeName: "div",
+                  attributes: {
+                    className: "waiting-room-host-controls",
+                    style: {
+                      display: "none"
+                    }
                   },
                   children: [{
-                    nodeName: "label",
+                    nodeName: "div",
                     attributes: {
-                      for: "waiting-room-hints",
-                      innerText: "Sensor scans (hints)"
-                    }
-                  }, {
-                    nodeName: "select",
-                    attributes: {
-                      id: "waiting-room-hints",
-                      name: "waiting-room-hints"
+                      className: "form-group"
                     },
-                    children: hintOptions()
-                  }]
-                }, {
-                  nodeName: "div",
-                  attributes: {
-                    className: "form-group"
-                  },
-                  children: [{
-                    nodeName: "label",
-                    attributes: {
-                      for: "waiting-room-name-when-destroyed",
-                      innerText: "Name ships only when destroyed"
-                    }
+                    children: [{
+                      nodeName: "label",
+                      attributes: {
+                        for: "waiting-room-hints",
+                        innerText: "Sensor scans (hints)"
+                      }
+                    }, {
+                      nodeName: "select",
+                      attributes: {
+                        id: "waiting-room-hints",
+                        name: "waiting-room-hints"
+                      },
+                      eventListeners: tellsGuests,
+                      children: hintOptions()
+                    }]
                   }, {
-                    nodeName: "input",
+                    nodeName: "div",
                     attributes: {
-                      id: "waiting-room-name-when-destroyed",
-                      name: "waiting-room-name-when-destroyed",
-                      type: "checkbox"
-                    }
-                  }]
-                }, {
-                  nodeName: "div",
-                  attributes: {
-                    className: "form-group"
-                  },
-                  children: [{
-                    nodeName: "label",
-                    attributes: {
-                      for: "waiting-room-extra-shot",
-                      innerText: "A hit gives another shot"
-                    }
-                  }, {
-                    nodeName: "select",
-                    attributes: {
-                      id: "waiting-room-extra-shot",
-                      name: "waiting-room-extra-shot"
+                      className: "form-group"
                     },
-                    children: extraShotOptions()
+                    children: [{
+                      nodeName: "label",
+                      attributes: {
+                        for: "waiting-room-name-when-destroyed",
+                        innerText: "Name ships only when destroyed"
+                      }
+                    }, {
+                      nodeName: "input",
+                      attributes: {
+                        id: "waiting-room-name-when-destroyed",
+                        name: "waiting-room-name-when-destroyed",
+                        type: "checkbox"
+                      },
+                      eventListeners: tellsGuests
+                    }]
+                  }, {
+                    nodeName: "div",
+                    attributes: {
+                      className: "form-group"
+                    },
+                    children: [{
+                      nodeName: "label",
+                      attributes: {
+                        for: "waiting-room-extra-shot",
+                        innerText: "Shots each turn"
+                      }
+                    }, {
+                      nodeName: "select",
+                      attributes: {
+                        id: "waiting-room-extra-shot",
+                        name: "waiting-room-extra-shot"
+                      },
+                      eventListeners: tellsGuests,
+                      children: extraShotOptions()
+                    }]
+                  }, {
+                    nodeName: "div",
+                    attributes: {
+                      className: "form-group"
+                    },
+                    children: [{
+                      nodeName: "label",
+                      attributes: {
+                        for: "waiting-room-robots",
+                        innerText: "Robots (fill empty seats)"
+                      }
+                    }, {
+                      nodeName: "input",
+                      attributes: {
+                        id: "waiting-room-robots",
+                        name: "waiting-room-robots",
+                        type: "number",
+                        value: 0,
+                        min: 0,
+                        max: 0
+                      },
+                      eventListeners: tellsGuests
+                    }]
+                  }, {
+                    nodeName: "button",
+                    attributes: {
+                      className: "waiting-room-start",
+                      type: "button",
+                      innerHTML: "Start Game"
+                    },
+                    eventListeners: {
+                      click: listener("remoteListener")
+                    }
                   }]
-                }, {
+                },
+                // What the host has chosen, for the guests
+                {
+                  nodeName: "ul",
+                  attributes: {
+                    className: "waiting-room-settings",
+                    "aria-label": "Game settings",
+                    style: {
+                      display: "none"
+                    }
+                  }
+                },
+                {
                   nodeName: "div",
                   attributes: {
-                    className: "form-group"
-                  },
-                  children: [{
-                    nodeName: "label",
-                    attributes: {
-                      for: "waiting-room-robots",
-                      innerText: "Robots (fill empty seats)"
-                    }
-                  }, {
-                    nodeName: "input",
-                    attributes: {
-                      id: "waiting-room-robots",
-                      name: "waiting-room-robots",
-                      type: "number",
-                      value: 0,
-                      min: 0,
-                      max: 0
-                    }
-                  }]
-                }, {
+                    className: "waiting-room-status"
+                  }
+                },
+                {
                   nodeName: "button",
                   attributes: {
-                    className: "waiting-room-start",
+                    className: "waiting-room-leave",
                     type: "button",
-                    innerHTML: "Start Game"
+                    innerHTML: "Leave"
                   },
                   eventListeners: {
                     click: listener("remoteListener")
                   }
-                }]
-              }, {
-                nodeName: "div",
-                attributes: {
-                  className: "waiting-room-status"
                 }
-              }, {
-                nodeName: "button",
-                attributes: {
-                  className: "waiting-room-leave",
-                  type: "button",
-                  innerHTML: "Leave"
-                },
-                eventListeners: {
-                  click: listener("remoteListener")
-                }
-              }]
+              ]
             },
             {
               nodeName: "form",
@@ -22665,7 +22823,7 @@ var cloakfall = (() => {
                   nodeName: "label",
                   attributes: {
                     for: "extra-shot",
-                    innerText: "A hit gives another shot"
+                    innerText: "Shots each turn"
                   }
                 }, {
                   nodeName: "select",
@@ -22803,10 +22961,12 @@ var cloakfall = (() => {
         },
         name,
         isRobot: false,
+        robotStyle: null,
         colour: "",
         status: 100,
         turnCnt: 0,
         extraShots: 0,
+        shotsLeft: 0,
         attacker: false,
         showHint: false,
         scansUsed: 0,
@@ -22827,6 +22987,45 @@ var cloakfall = (() => {
         children: [board]
       });
       exports.default = playerSet;
+    }
+  });
+
+  // dist/robot/robotStyles.js
+  var require_robotStyles = __commonJS({
+    "dist/robot/robotStyles.js"(exports) {
+      "use strict";
+      init_process();
+      Object.defineProperty(exports, "__esModule", {
+        value: true
+      });
+      exports.ROBOT_STYLES = void 0;
+      exports.ROBOT_STYLES = ["hunter", "rival", "gambler", "bolder"];
+    }
+  });
+
+  // dist/robot/pickRobotStyle.js
+  var require_pickRobotStyle = __commonJS({
+    "dist/robot/pickRobotStyle.js"(exports) {
+      "use strict";
+      init_process();
+      var __importDefault = function(mod) {
+        return mod && mod.__esModule ? mod : {
+          "default": mod
+        };
+      };
+      Object.defineProperty(exports, "__esModule", {
+        value: true
+      });
+      var si_funciona_1 = __importDefault(require_main());
+      var robotStyles_1 = require_robotStyles();
+      var pickRobotStyle = (players) => {
+        const unused = robotStyles_1.ROBOT_STYLES.filter((style) => !players.some(({
+          robotStyle
+        }) => robotStyle === style));
+        const styles = unused.length ? unused : robotStyles_1.ROBOT_STYLES;
+        return styles[si_funciona_1.default.randomInteger(styles.length)];
+      };
+      exports.default = pickRobotStyle;
     }
   });
 
@@ -22896,6 +23095,7 @@ var cloakfall = (() => {
       var playerSet_1 = __importDefault(require_playerSet());
       var playerStats_1 = __importDefault(require_playerStats());
       var orderPicks_1 = require_orderPicks();
+      var pickRobotStyle_1 = __importDefault(require_pickRobotStyle());
       var waterTile_1 = __importDefault(require_waterTile());
       var labelTile_1 = require_labelTile();
       var buildPlayers = (humans, root, robots = 0, players = []) => {
@@ -22904,6 +23104,7 @@ var cloakfall = (() => {
         }
         const player = (0, playerSet_1.default)({}, `Player ${players.length + 1}`);
         player.isRobot = humans <= 0;
+        player.robotStyle = player.isRobot ? (0, pickRobotStyle_1.default)(players) : null;
         player.colour = (0, playerColours_1.default)(players.length);
         player.board = treeloom_matrix_1.default.navigableGrid((0, labelTile_1.labelBoardTiles)(treeloom_matrix_1.default.updateMatrixPoints(treeloom_matrix_1.default.square({
           x: (0, waterTile_1.default)(),
@@ -23476,6 +23677,7 @@ var cloakfall = (() => {
             status: Number(stats?.dataset.status ?? 0),
             turn: stats?.dataset.turn ?? "",
             extraShots: Number(stats?.dataset.extraShots ?? 0),
+            shotsLeft: Number(stats?.dataset.shotsLeft ?? 0),
             own: element.classList.contains("role-own"),
             target: element.classList.contains("role-target"),
             shots: element.querySelectorAll("[data-shot]").length,
@@ -24205,6 +24407,7 @@ var cloakfall = (() => {
       var remoteGame_1 = require_remoteGame();
       var startMenu_1 = __importDefault(require_startMenu());
       var showLobby_1 = require_showLobby();
+      var gameChoices_1 = require_gameChoices();
       var si_funciona_1 = require_main();
       var track_1 = require_track();
       var wakeLock_1 = require_wakeLock();
@@ -24294,6 +24497,20 @@ var cloakfall = (() => {
           innerHTML: `Room Code: ${state.roomCode}`
         });
         (0, showLobby_1.show)(treeloom_1.default.getChildrenByClass("waiting-room-host-controls", menu)[0], state.hostId === (0, lobbySocket_1.getSeatId)());
+        const settings = treeloom_1.default.getChildrenByClass("waiting-room-settings", menu)[0];
+        settings.children.slice().forEach((child) => treeloom_1.default.removeChild(settings, child));
+        const isGuest = state.hostId !== (0, lobbySocket_1.getSeatId)();
+        if (isGuest && state.settings) {
+          (0, gameChoices_1.describeSettings)(state.settings).forEach((line) => {
+            treeloom_1.default.renderHtml(treeloom_1.default.createDomItem({
+              nodeName: "li",
+              attributes: {
+                textContent: line
+              }
+            }), settings);
+          });
+        }
+        (0, showLobby_1.show)(settings, isGuest && state.settings !== void 0);
         (0, showLobby_1.update)(treeloom_1.default.getChildrenByClass("waiting-room-status", menu)[0], {
           innerHTML: state.gameInProgress ? "A game is in progress. You'll join the next one when the host starts it." : ""
         });
@@ -24320,16 +24537,26 @@ var cloakfall = (() => {
           showSubPanel(entry, "remote-choice");
         }
       };
-      var lastSettings = null;
-      var fillLastSettings = (menu, state) => {
-        if (lastSettings?.roomCode !== state.roomCode || state.hostId !== (0, lobbySocket_1.getSeatId)()) {
+      var fillSettings = (menu, {
+        settings
+      }) => {
+        if (!settings) {
           return;
         }
         const element = (name) => treeloom_1.default.getChildrenByName(name, menu)[0].element;
-        element("waiting-room-hints").value = lastSettings.hints;
-        element("waiting-room-robots").value = String(lastSettings.robots);
-        element("waiting-room-name-when-destroyed").checked = lastSettings.nameWhenDestroyed;
-        element("waiting-room-extra-shot").value = lastSettings.extraShot;
+        element("waiting-room-hints").value = settings.hints;
+        element("waiting-room-robots").value = String(settings.robots);
+        element("waiting-room-name-when-destroyed").checked = settings.nameWhenDestroyed;
+        element("waiting-room-extra-shot").value = settings.extraShot;
+      };
+      var readSettings = (menu) => {
+        const element = (name) => treeloom_1.default.getChildrenByName(name, menu)[0].element;
+        return {
+          hints: element("waiting-room-hints").value,
+          robots: parseInt(element("waiting-room-robots").value) || 0,
+          nameWhenDestroyed: element("waiting-room-name-when-destroyed").checked,
+          extraShot: element("waiting-room-extra-shot").value
+        };
       };
       var seatLost = (root, message) => {
         (0, remoteGame_1.leaveRemoteGame)(root);
@@ -24350,8 +24577,14 @@ var cloakfall = (() => {
         (0, lobbySocket_1.onSeatTaken)(() => seatLost(treeloom_1.default.getTopParentItem(menu), "This game was opened in another tab or device."));
         (0, lobbySocket_1.onBackToLobby)((newState) => returnToWaitingRoom(treeloom_1.default.getTopParentItem(menu), newState));
         (0, lobbySocket_1.connectLobbySocket)().once("gameUpdate", (firstUpdate) => (0, remoteGame_1.enterRemoteGame)(treeloom_1.default.getTopParentItem(menu), firstUpdate));
-        fillLastSettings(menu, state);
+        const isHost = state.hostId === (0, lobbySocket_1.getSeatId)();
+        if (isHost) {
+          fillSettings(menu, state);
+        }
         renderRoomState(menu, state);
+        if (isHost) {
+          (0, lobbySocket_1.sendRoomSettings)(readSettings(menu));
+        }
         (0, showLobby_1.showScreen)(menu, "waiting-room");
       };
       exports.enterWaitingRoom = enterWaitingRoom;
@@ -24362,6 +24595,10 @@ var cloakfall = (() => {
         const className = e.target.className;
         const menu = treeloom_1.default.getChildrenByClass("main-menu", treeloom_1.default.getTopParentItem(target).body)[0];
         const entry = treeloom_1.default.getChildrenByClass("remote-entry", menu)[0];
+        if (e.type === "change") {
+          (0, lobbySocket_1.sendRoomSettings)(readSettings(menu));
+          return;
+        }
         if (className.includes("preset-remote")) {
           (0, track_1.track)("menu-online", "Menu: online");
           (0, exports.showRemoteEntry)(menu);
@@ -24451,28 +24688,18 @@ var cloakfall = (() => {
         }
         if (className.includes("waiting-room-start")) {
           const waitingRoom = treeloom_1.default.getChildrenByClass("waiting-room", menu)[0];
-          const hints = treeloom_1.default.getChildrenByName("waiting-room-hints", waitingRoom)[0].element.value;
-          const robots = parseInt(treeloom_1.default.getChildrenByName("waiting-room-robots", waitingRoom)[0].element.value) || 0;
-          const nameWhenDestroyed = treeloom_1.default.getChildrenByName("waiting-room-name-when-destroyed", waitingRoom)[0].element.checked;
-          const extraShot = treeloom_1.default.getChildrenByName("waiting-room-extra-shot", waitingRoom)[0].element.value;
-          const roomCode = (0, exports.getLastRoomState)()?.roomCode;
-          const ack = await (0, lobbySocket_1.startGame)(hints, robots, {
-            nameWhenDestroyed,
-            extraShot
-          });
+          const {
+            hints,
+            robots,
+            ...rules
+          } = readSettings(menu);
+          const ack = await (0, lobbySocket_1.startGame)(hints, robots, rules);
           if ("error" in ack) {
             (0, showLobby_1.update)(treeloom_1.default.getChildrenByClass("waiting-room-status", waitingRoom)[0], {
               innerHTML: ack.error
             });
             return;
           }
-          lastSettings = roomCode ? {
-            roomCode,
-            hints,
-            robots,
-            nameWhenDestroyed,
-            extraShot
-          } : null;
           const players = (0, exports.getLastRoomState)()?.players?.length;
           (0, track_1.track)(players === void 0 ? `players-online-${robots}r` : `players-online-${players}h-${robots}r`, `online: host started with ${robots} robot(s)`);
           (0, track_1.track)(`hints-online-${hints}`, `online: hints ${hints}`);

@@ -14,7 +14,7 @@
 <section class="tsd-panel">
 <ul class="tsd-signatures">
 <li class="">
-<div class="tsd-signature tsd-anchor-link" id="keepturn"><span class="tsd-kind-call-signature">keepTurn</span><span class="tsd-signature-symbol">(</span><span class="tsd-kind-parameter">shooter</span><span class="tsd-signature-symbol">:</span> <a href="../types/types.Player.html" class="tsd-signature-type tsd-kind-type-alias">Player</a><span class="tsd-signature-symbol">,</span> <span class="tsd-kind-parameter">sunkShip</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">number</span><span class="tsd-signature-symbol">,</span> <span class="tsd-kind-parameter">players</span><span class="tsd-signature-symbol">:</span> <a href="../types/types.Player.html" class="tsd-signature-type tsd-kind-type-alias">Player</a><span class="tsd-signature-symbol">[]</span><span class="tsd-signature-symbol">)</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">void</span><a href="#keepturn" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></div>
+<div class="tsd-signature tsd-anchor-link" id="keepturn"><span class="tsd-kind-call-signature">keepTurn</span><span class="tsd-signature-symbol">(</span><br/>    <span class="tsd-kind-parameter">shooter</span><span class="tsd-signature-symbol">:</span> <a href="../types/types.Player.html" class="tsd-signature-type tsd-kind-type-alias">Player</a><span class="tsd-signature-symbol">,</span><br/>    <span class="tsd-kind-parameter">hitShip</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">boolean</span><span class="tsd-signature-symbol">,</span><br/>    <span class="tsd-kind-parameter">sunkShip</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">number</span><span class="tsd-signature-symbol">,</span><br/>    <span class="tsd-kind-parameter">players</span><span class="tsd-signature-symbol">:</span> <a href="../types/types.Player.html" class="tsd-signature-type tsd-kind-type-alias">Player</a><span class="tsd-signature-symbol">[]</span><span class="tsd-signature-symbol">,</span><br/><span class="tsd-signature-symbol">)</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">void</span><a href="#keepturn" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></div>
 <div class="tsd-description">
 <div class="tsd-comment tsd-typography"><p>Give the shooter another shot instead of passing the turn: everything a turn's start sets up for the next shot, but
 it's still the same turn, so it isn't counted again and a limited sensor scan stays on.</p>
@@ -23,13 +23,14 @@ it's still the same turn, so it isn't counted again and a limited sensor scan st
 <h4 class="tsd-parameters-title">Parameters</h4>
 <ul class="tsd-parameter-list">
 <li><span><span class="tsd-kind-parameter">shooter</span>: <a href="../types/types.Player.html" class="tsd-signature-type tsd-kind-type-alias">Player</a></span></li>
+<li><span><span class="tsd-kind-parameter">hitShip</span>: <span class="tsd-signature-type">boolean</span></span></li>
 <li><span><span class="tsd-kind-parameter">sunkShip</span>: <span class="tsd-signature-type">number</span></span></li>
 <li><span><span class="tsd-kind-parameter">players</span>: <a href="../types/types.Player.html" class="tsd-signature-type tsd-kind-type-alias">Player</a><span class="tsd-signature-symbol">[]</span></span>
 <div class="tsd-comment tsd-typography"><p>the players still in the game</p>
 </div></li></ul></div>
 <h4 class="tsd-returns-title">Returns <span class="tsd-signature-type">void</span></h4><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/jheagle/cloakfall/blob/5daa0e231bc8dc578eae230ee09fac29253a9e84/src/attack/extraShot.ts#L32">src/attack/extraShot.ts:32</a></li></ul></aside></div></li></ul></section></div>
+<li>Defined in <a href="https://github.com/jheagle/cloakfall/blob/8ea4b44366054089616ef173b40718cf05c16c46/src/attack/extraShot.ts#L33">src/attack/extraShot.ts:33</a></li></ul></aside></div></li></ul></section></div>
 <div class="col-sidebar">
 <div class="page-menu">
 <div class="tsd-navigation settings">

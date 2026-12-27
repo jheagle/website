@@ -18,7 +18,7 @@
 <div class="tsd-description">
 <div class="tsd-comment tsd-typography"><p>One player, redacted for a given viewer: a clone of the real player, with its board and fleet redacted per
 redactBoard/redactShip (and the sensor scan's shading removed unless the viewer is the attacker who has it on), its own placement panel disabled, and its own hint checkbox removed entirely, all
-unless this is that player's own viewer. Everything else (name, colour, robot/human, overall status, whose
+unless this is that player's own viewer. A robot's style is left out. Everything else (name, colour, robot/human, overall status, whose
 turn it is) passes through unchanged. children is kept in step with whichever of its own entries changed, by
 index, rather than assumed to always be exactly [turn-badge, board, stats] - a remote game's own fourth
 child (its placement panel) would otherwise silently be dropped.</p>
@@ -30,7 +30,7 @@ child (its placement panel) would otherwise silently be dropped.</p>
 <li><span><span class="tsd-kind-parameter">viewer</span>: <a href="../types/types.Player.html" class="tsd-signature-type tsd-kind-type-alias">Player</a></span></li></ul></div>
 <h4 class="tsd-returns-title">Returns <a href="../types/types.Player.html" class="tsd-signature-type tsd-kind-type-alias">Player</a></h4><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/jheagle/cloakfall/blob/5daa0e231bc8dc578eae230ee09fac29253a9e84/src/network/redactGameState.ts#L151">src/network/redactGameState.ts:151</a></li></ul></aside></div></li></ul></section></div>
+<li>Defined in <a href="https://github.com/jheagle/cloakfall/blob/8ea4b44366054089616ef173b40718cf05c16c46/src/network/redactGameState.ts#L151">src/network/redactGameState.ts:151</a></li></ul></aside></div></li></ul></section></div>
 <div class="col-sidebar">
 <div class="page-menu">
 <div class="tsd-navigation settings">
