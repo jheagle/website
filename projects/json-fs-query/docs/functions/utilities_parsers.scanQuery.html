@@ -19,10 +19,11 @@
 <div class="tsd-comment tsd-typography"><p>Walk a query once, left to right, finding its strings, comments and the <code>;</code> between statements.</p>
 <p>Strings use <code>'</code> or <code>&quot;</code> and close only with the quote they opened with. Inside a string a backslash escapes the
 next character: <code>\n</code> and <code>\t</code> are a newline and a tab, any other <code>\x</code> is <code>x</code> (so <code>\'</code>, <code>\&quot;</code> and <code>\\</code> are a quote
-and a backslash). Outside strings a backslash has no meaning. Comments run from <code>--</code> to the end of the line, or
+and a backslash). The string's own quote written twice is that quote, as in SQL (<code>'it''s'</code>). Outside strings a backslash has no meaning. Comments run from <code>--</code> to the end of the line, or
 from <code>/*</code> to <code>*/</code>; anything inside a comment is ignored, and comment markers inside a string are just text. A <code>--</code>
 starts a comment only at the start of the text or after whitespace or a <code>;</code>, since names can contain <code>-</code>
 (<code>my--table</code> is a name). A <code>;</code> inside brackets does not end a query.</p>
+<p>A name can be in backticks (<code>first name</code>), where only the backtick is special: written twice, it's one in the name.</p>
 <p>Never throws: whatever is left open is reported in <code>end</code>, for a prompt which asks for more input. Use
 assertClosed to turn it into an error.</p>
 </div>
@@ -32,7 +33,7 @@ assertClosed to turn it into an error.</p>
 <li><span><span class="tsd-kind-parameter">text</span>: <span class="tsd-signature-type">string</span><span class="tsd-signature-symbol"> = &#39;&#39;</span></span></li></ul></div>
 <h4 class="tsd-returns-title">Returns <a href="../types/utilities_parsers.ScannedQuery.html" class="tsd-signature-type tsd-kind-type-alias">ScannedQuery</a></h4><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/jheagle/json-fs-query/blob/main/src/data/utilities/parsers/scanQuery.ts#L66">src/data/utilities/parsers/scanQuery.ts:66</a></li></ul></aside></div></li></ul></section></div>
+<li>Defined in <a href="https://github.com/jheagle/json-fs-query/blob/main/src/data/utilities/parsers/scanQuery.ts#L77">src/data/utilities/parsers/scanQuery.ts:77</a></li></ul></aside></div></li></ul></section></div>
 <div class="col-sidebar">
 <div class="page-menu">
 <div class="tsd-navigation settings">
