@@ -1557,10 +1557,12 @@ var joshuaHome = (() => {
         if (typeof object !== "function" && !(0, _isObject.default)(object)) {
           return false;
         }
-        if (!["Array", "Function", "Object"].includes(object.constructor.name)) {
+        const prototype = Object.getPrototypeOf(object);
+        const name = prototype === null ? "Object" : prototype.constructor?.name;
+        if (!["Array", "Function", "Object"].includes(name)) {
           return true;
         }
-        return object.constructor.name !== "Array" && (0, _objectKeys.default)(object, true).length > (0, _objectKeys.default)(object).length;
+        return name !== "Array" && (0, _objectKeys.default)(object, true).length > (0, _objectKeys.default)(object).length;
       };
       var _default = exports.default = isInstanceObject;
     }
@@ -1778,7 +1780,7 @@ var joshuaHome = (() => {
         value: true
       });
       exports.default = void 0;
-      var uniqueArray = (array) => array.filter((item, index) => array.indexOf(item) === index);
+      var uniqueArray = (array) => [...new Set(array)];
       var _default = exports.default = uniqueArray;
     }
   });
@@ -1792,12 +1794,11 @@ var joshuaHome = (() => {
         value: true
       });
       exports.default = void 0;
-      require_es_array_includes();
       var _uniqueArray = _interopRequireDefault(require_uniqueArray());
       function _interopRequireDefault(e) {
         return e && e.__esModule ? e : { default: e };
       }
-      var mergeArrays = (...arrays) => arrays.map(_uniqueArray.default).reduce((merged, arr) => [...merged, ...arr.filter((attr) => !merged.includes(attr))], []);
+      var mergeArrays = (...arrays) => (0, _uniqueArray.default)(arrays.flat());
       var _default = exports.default = mergeArrays;
     }
   });
@@ -1811,6 +1812,7 @@ var joshuaHome = (() => {
         value: true
       });
       exports.default = void 0;
+      require_es_array_includes();
       var _isObject = _interopRequireDefault(require_isObject());
       var _mergeArrays = _interopRequireDefault(require_mergeArrays());
       var _objectKeys = _interopRequireDefault(require_objectKeys());
@@ -1826,7 +1828,7 @@ var joshuaHome = (() => {
             return results2;
           }
           if (!(0, _isObject.default)(attr)) {
-            return current === attr ? [...results2, key] : results2;
+            return [attr].includes(current) ? [...results2, key] : results2;
           }
           if (useArray !== Array.isArray(current)) {
             return results2;
@@ -2665,6 +2667,12 @@ var joshuaHome = (() => {
           doReset();
         }
         queue.push(callback);
+        if (document.body) {
+          while (queue.length) {
+            manager.push(queue.shift());
+          }
+          return queue;
+        }
         if (observer === null) {
           initializeObserver();
         }
@@ -3303,8 +3311,9 @@ var joshuaHome = (() => {
           arrayObject[dotNotation] = value;
           return arrayObject;
         }
-        const next = arrayObject[key] ?? [];
-        arrayObject[key] = dotSet(next, (0, _strAfter.default)(dotNotation, "."), value);
+        const rest = (0, _strAfter.default)(dotNotation, ".");
+        const next = arrayObject[key] ?? (/^\d+$/.test((0, _strBefore.default)(rest, ".") || rest) ? [] : {});
+        arrayObject[key] = dotSet(next, rest, value);
         return arrayObject;
       };
       var _default = exports.default = dotSet;
@@ -3851,6 +3860,27 @@ var joshuaHome = (() => {
     }
   });
 
+  // node_modules/si-funciona/dist/helpers/strings/htmlEscape.js
+  var require_htmlEscape = __commonJS({
+    "node_modules/si-funciona/dist/helpers/strings/htmlEscape.js"(exports) {
+      "use strict";
+      init_process();
+      Object.defineProperty(exports, "__esModule", {
+        value: true
+      });
+      exports.htmlEscape = exports.default = void 0;
+      var htmlEscape = (str) => str.replace(/[&<>"']/g, (character) => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+      })[character]);
+      exports.htmlEscape = htmlEscape;
+      var _default = exports.default = htmlEscape;
+    }
+  });
+
   // node_modules/si-funciona/dist/helpers/strings/kabobCase.js
   var require_kabobCase = __commonJS({
     "node_modules/si-funciona/dist/helpers/strings/kabobCase.js"(exports) {
@@ -3955,7 +3985,7 @@ var joshuaHome = (() => {
         let nextPart = fromFile;
         let firstPart = (0, _strBefore.default)(nextPart, "/");
         let hasMatches = false;
-        while (firstPart && relativePath.startsWith(firstPart)) {
+        while (firstPart && relativePath.startsWith(`${firstPart}/`)) {
           relativePath = (0, _strAfter.default)(relativePath, `${firstPart}/`);
           nextPart = (0, _strAfter.default)(nextPart, `${firstPart}/`);
           firstPart = (0, _strBefore.default)(nextPart, "/");
@@ -4048,6 +4078,12 @@ var joshuaHome = (() => {
         }
       });
       exports.default = void 0;
+      Object.defineProperty(exports, "htmlEscape", {
+        enumerable: true,
+        get: function() {
+          return _htmlEscape.default;
+        }
+      });
       Object.defineProperty(exports, "kabobCase", {
         enumerable: true,
         get: function() {
@@ -4121,6 +4157,7 @@ var joshuaHome = (() => {
         }
       });
       var _camelCase = _interopRequireDefault(require_camelCase());
+      var _htmlEscape = _interopRequireDefault(require_htmlEscape());
       var _kabobCase = _interopRequireDefault(require_kabobCase());
       var _makeFilepath = _interopRequireDefault(require_makeFilepath());
       var _makeRelativePath = _interopRequireDefault(require_makeRelativePath());
@@ -4138,6 +4175,7 @@ var joshuaHome = (() => {
       }
       var _default = exports.default = {
         camelCase: _camelCase.default,
+        htmlEscape: _htmlEscape.default,
         kabobCase: _kabobCase.default,
         makeFilepath: _makeFilepath.default,
         makeRelativePath: _makeRelativePath.default,

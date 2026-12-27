@@ -2,7 +2,7 @@ const fs = require('fs')
 const path = require('path')
 const { generateDocument } = require('pseudo-dom')
 const jsonFsQuery = require('json-fs-query')
-const { databasePath, libraryDate, records, questions, cellText, columnsOf, isGrouped, buildTable, markup } = require('./jsonFsQuerySandbox')
+const { databasePath, libraryDate, records, questions, cellText, columnsOf, isGrouped, buildTable, markup, initJsonFsQuerySandbox } = require('./jsonFsQuerySandbox')
 
 const rootDir = path.join(__dirname, '../../..')
 
@@ -21,7 +21,7 @@ describe('jsonFsQuerySandbox', () => {
   test('every question runs, with the answers the labels promise', async () => {
     const answers = []
     for (const question of questions) answers.push(await run(question.query))
-    const [fantasy, withAuthors, leGuin, out, overdue, fantasyAuthors, byMember, the] = answers
+    const [fantasy, withAuthors, leGuin, out, overdue, fantasyAuthors, byMember, the, neverLent, perMember, several] = answers
     expect(fantasy.map(book => book.year)).toEqual([1992, 1989, 1968, 1954, 1937])
     expect(withAuthors.length).toBe(16)
     expect(withAuthors.every(book => typeof book['authors.name'] === 'string')).toBe(true)
@@ -34,6 +34,26 @@ describe('jsonFsQuerySandbox', () => {
     expect(isGrouped(byMember)).toBe(true)
     expect(byMember.map(group => group.value)).toEqual(['ana', 'ben', 'chloe', 'dev', 'emeka', 'fran'])
     expect(the.every(book => book.title.startsWith('The '))).toBe(true)
+    // Checked against the library's own rows, read without a join
+    const [books, loans] = [await run('read books'), await run('read loans')]
+    expect(neverLent.length).toBeGreaterThan(0)
+    expect(neverLent.map(book => book.title).sort()).toEqual(books.filter(book => !loans.some(loan => loan.book_id === book._id)).map(book => book.title).sort())
+    expect(perMember.length).toBe(6)
+    expect(perMember.reduce((sum, member) => sum + member['times borrowed'], 0)).toBe(loans.length)
+    expect(several.length).toBeGreaterThan(1)
+    expect(several.every(author => author.books > 1 && author.first < author.latest)).toBe(true)
+  })
+
+  test('the SQL questions get their own row, and only the asked one is pressed', async () => {
+    const { document } = generateDocument({})
+    document.body.innerHTML = '<div data-sandbox="json-fs-query"></div>'
+    const library = { configure: () => {}, query: async () => [[]] }
+    const { ask } = initJsonFsQuerySandbox(document, { performance: { now: () => 0 } }, library)
+    const sql = questions.filter(question => question.sql)
+    expect(document.querySelectorAll('#jq-sql-questions [data-question]').length).toBe(sql.length)
+    expect(document.querySelectorAll('#jq-questions [data-question]').length).toBe(questions.length - sql.length)
+    await ask(questions.indexOf(sql[0]))
+    expect([...document.querySelectorAll('[data-question]')].filter(button => button.getAttribute('aria-pressed') === 'true').map(button => button.textContent)).toEqual([sql[0].label])
   })
 
   test('the result box scrolls sideways on a phone, so it is reachable by keyboard and named', () => {

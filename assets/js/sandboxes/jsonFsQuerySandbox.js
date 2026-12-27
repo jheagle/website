@@ -1,7 +1,7 @@
 /**
  * The json-fs-query sandbox: a small library database (authors, books, members, loans) kept as JSON files on this
  * site, queried in the browser by the real library (json-fs-query, window.jsonFsQuery) over fetch(). Pick a question
- * to load its query, edit it, or write your own read. Writes only work in Node, and json-fs-query says so.
+ * to load its query, edit it, or write your own read, in json-fs-query's own words or in SQL. Writes only work in Node, and json-fs-query says so.
  *
  * Results are drawn with textContent, so whatever a query returns is shown, not run. Rendered into each
  * `<div data-sandbox='json-fs-query'>`, so /projects/ and the json-fs-query page share one sandbox.
@@ -18,7 +18,7 @@ export const libraryDate = '2026-11-01'
 /** The records, with their sizes, for the browse buttons. */
 export const records = [['authors', 8], ['books', 16], ['members', 6], ['loans', 15]]
 
-/** Questions to load with one tap: each shows off a part of the query language. */
+/** Questions to load with one tap: each shows off a part of the query language. `sql` ones are written as in SQL. */
 export const questions = [
   { label: 'Fantasy, newest first', shows: 'where + sort', query: "read books select title, year where genre = 'Fantasy' sort year desc" },
   { label: 'Every book with its author', shows: 'merge (a join copying one match onto each row)', query: 'read books select title, year, authors.name\n  merge books.author_id with authors._id\n  sort year' },
@@ -27,7 +27,10 @@ export const questions = [
   { label: `Overdue on ${libraryDate}`, shows: 'and + comparing dates', query: `read loans select books.title, members.name, due\n  merge loans.book_id with books._id\n  merge loans.member_id with members._id\n  where returned is null and due < '${libraryDate}'\n  sort due` },
   { label: 'Authors with their fantasy books', shows: 'on (a join attaching a list), filtered', query: "read authors.books on authors._id = books.author_id\n  where books.genre = 'Fantasy'\n  sort name" },
   { label: 'Loans, grouped by member', shows: 'group by', query: 'read loans select books.title, loaned\n  merge loans.book_id with books._id\n  group by member_id\n  sort member_id' },
-  { label: 'Titles starting with "The"', shows: 'like', query: "read books select title where title like 'The %' sort title" }
+  { label: 'Titles starting with "The"', shows: 'like', query: "read books select title where title like 'The %' sort title" },
+  { sql: true, label: 'Books nobody has borrowed', shows: 'left join + is null', query: 'SELECT b.title, b.year FROM books b\n  LEFT JOIN loans l ON l.book_id = b._id\n  WHERE l._id IS NULL\n  ORDER BY b.year' },
+  { sql: true, label: 'Loans per member', shows: 'join + count + group by', query: 'SELECT m.name, COUNT(*) AS `times borrowed` FROM loans l\n  JOIN members m ON m._id = l.member_id\n  GROUP BY m.name\n  ORDER BY `times borrowed` DESC, m.name' },
+  { sql: true, label: 'Authors with several books', shows: 'min, max + having', query: 'SELECT a.name, COUNT(*) AS books, MIN(b.year) AS first, MAX(b.year) AS latest\n  FROM authors a JOIN books b ON b.author_id = a._id\n  GROUP BY a.name\n  HAVING COUNT(*) > 1\n  ORDER BY books DESC, a.name' }
 ]
 
 /**
@@ -108,6 +111,10 @@ export const markup = `<div class='flex flex-col gap-5'>
     <p class='m-0 text-sm font-semibold'>Ask it something</p>
     <div id='jq-questions' class='flex flex-wrap gap-1.5' role='group' aria-label='Questions'></div>
   </div>
+  <div class='flex flex-col gap-2'>
+    <p class='m-0 text-sm font-semibold'>Or in SQL</p>
+    <div id='jq-sql-questions' class='flex flex-wrap gap-1.5' role='group' aria-label='Questions in SQL'></div>
+  </div>
   <form id='jq-form' class='flex flex-col gap-2'>
     <label class='flex flex-col gap-1 text-sm font-semibold'>Query <span id='jq-shows' class='font-normal text-muted'></span>
       <textarea id='jq-query' class='box-border min-h-28 w-full resize-y rounded-md border border-rule bg-background p-2.5 font-mono text-sm font-normal text-foreground' spellcheck='false'></textarea>
@@ -140,7 +147,7 @@ export const initJsonFsQuerySandbox = (document, window, library = window.jsonFs
   library.configure({ databasePath, relativePath: '/' })
 
   const pressQuestion = index => {
-    byId('jq-questions').querySelectorAll('[data-question]').forEach(button => button.setAttribute('aria-pressed', String(Number(button.getAttribute('data-question')) === index)))
+    mount.querySelectorAll('[data-question]').forEach(button => button.setAttribute('aria-pressed', String(Number(button.getAttribute('data-question')) === index)))
     byId('jq-shows').textContent = index === null ? '' : `(shows: ${questions[index].shows})`
   }
 
@@ -208,7 +215,7 @@ export const initJsonFsQuerySandbox = (document, window, library = window.jsonFs
     const button = Object.assign(document.createElement('button'), { type: 'button', className: buttonClasses, textContent: question.label })
     button.setAttribute('data-question', String(index))
     button.addEventListener('click', () => ask(index))
-    byId('jq-questions').appendChild(button)
+    byId(question.sql ? 'jq-sql-questions' : 'jq-questions').appendChild(button)
   })
   byId('jq-form').addEventListener('submit', event => {
     event.preventDefault()
