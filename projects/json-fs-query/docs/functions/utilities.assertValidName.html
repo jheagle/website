@@ -16,8 +16,7 @@
 <li class="">
 <div class="tsd-signature tsd-anchor-link" id="assertvalidname"><span class="tsd-kind-call-signature">assertValidName</span><span class="tsd-signature-symbol">(</span><span class="tsd-kind-parameter">name</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">unknown</span><span class="tsd-signature-symbol">,</span> <span class="tsd-kind-parameter">where</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">string</span><span class="tsd-signature-symbol">)</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">void</span><a href="#assertvalidname" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></div>
 <div class="tsd-description">
-<div class="tsd-comment tsd-typography"><p>Throw unless this is a name the query language allows (letters, digits, <code>_</code> and <code>-</code>). Record and field names end up
-in file paths and row keys, so a name like <code>../x</code> from a direct JS call must be refused before it reaches storage.</p>
+<div class="tsd-comment tsd-typography"><p>Throw unless this is a name a record can have (letters, digits, <code>_</code> and <code>-</code>). It ends up in file paths, so a name like <code>../x</code> from a direct JS call must be refused before it reaches storage.</p>
 </div>
 <div class="tsd-parameters">
 <h4 class="tsd-parameters-title">Parameters</h4>

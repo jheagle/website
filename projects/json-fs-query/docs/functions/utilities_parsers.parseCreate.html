@@ -14,7 +14,7 @@
 <section class="tsd-panel">
 <ul class="tsd-signatures">
 <li class="">
-<div class="tsd-signature tsd-anchor-link" id="parsecreate"><span class="tsd-kind-call-signature">parseCreate</span><span class="tsd-signature-symbol">(</span><span class="tsd-kind-parameter">query</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">string</span><span class="tsd-signature-symbol">)</span><span class="tsd-signature-symbol">:</span> <a href="../types/utilities_parsers.ParsedCreateQuery.html" class="tsd-signature-type tsd-kind-type-alias">ParsedCreateQuery</a><a href="#parsecreate" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></div>
+<div class="tsd-signature tsd-anchor-link" id="parsecreate"><span class="tsd-kind-call-signature">parseCreate</span><span class="tsd-signature-symbol">(</span><br/>    <span class="tsd-kind-parameter">query</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">string</span><span class="tsd-signature-symbol">,</span><br/>    <span class="tsd-kind-parameter">restore</span><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-symbol">&lt;</span><span class="tsd-signature-type tsd-kind-type-parameter">T</span><span class="tsd-signature-symbol">&gt;</span><span class="tsd-signature-symbol">(</span><span class="tsd-kind-parameter">parsed</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type tsd-kind-type-parameter">T</span><span class="tsd-signature-symbol">)</span> <span class="tsd-signature-symbol">=&gt;</span> <span class="tsd-signature-type tsd-kind-type-parameter">T</span><span class="tsd-signature-symbol">,</span><br/>    <span class="tsd-kind-parameter">form</span><span class="tsd-signature-symbol">?:</span> <a href="../types/utilities_parsers.CreateForm.html" class="tsd-signature-type tsd-kind-type-alias">CreateForm</a><span class="tsd-signature-symbol">,</span><br/><span class="tsd-signature-symbol">)</span><span class="tsd-signature-symbol">:</span> <a href="../types/utilities_parsers.ParsedCreateQuery.html" class="tsd-signature-type tsd-kind-type-alias">ParsedCreateQuery</a><a href="#parsecreate" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></div>
 <div class="tsd-description">
 <div class="tsd-comment tsd-typography"><p>Parse a create statement (strings and arrays already masked):
 <code>create [if not exists] &lt;name&gt; (&lt;field&gt;, ..., &lt;key&gt;, ...)</code>. See the README's &quot;Creating a record&quot;. Only checks
@@ -23,10 +23,16 @@ what the text alone can tell; the referenced records of foreign keys are checked
 <div class="tsd-parameters">
 <h4 class="tsd-parameters-title">Parameters</h4>
 <ul class="tsd-parameter-list">
-<li><span><span class="tsd-kind-parameter">query</span>: <span class="tsd-signature-type">string</span></span></li></ul></div>
+<li><span><span class="tsd-kind-parameter">query</span>: <span class="tsd-signature-type">string</span></span></li>
+<li><span><span class="tsd-kind-parameter">restore</span>: <span class="tsd-signature-symbol">&lt;</span><span class="tsd-signature-type tsd-kind-type-parameter">T</span><span class="tsd-signature-symbol">&gt;</span><span class="tsd-signature-symbol">(</span><span class="tsd-kind-parameter">parsed</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type tsd-kind-type-parameter">T</span><span class="tsd-signature-symbol">)</span> <span class="tsd-signature-symbol">=&gt;</span> <span class="tsd-signature-type tsd-kind-type-parameter">T</span><span class="tsd-signature-symbol"> = ...</span></span>
+<div class="tsd-comment tsd-typography"><p>Puts back the names in backticks (see maskNames), before the fields and keys are compared.</p>
+</div></li>
+<li><span><span class="tsd-kind-parameter">form</span>: <a href="../types/utilities_parsers.CreateForm.html" class="tsd-signature-type tsd-kind-type-alias">CreateForm</a><span class="tsd-signature-symbol"> = nativeForm</span></span>
+<div class="tsd-comment tsd-typography"><p>Another way to write it (see parseCreateTable).</p>
+</div></li></ul></div>
 <h4 class="tsd-returns-title">Returns <a href="../types/utilities_parsers.ParsedCreateQuery.html" class="tsd-signature-type tsd-kind-type-alias">ParsedCreateQuery</a></h4><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/jheagle/json-fs-query/blob/main/src/data/utilities/parsers/parseCreate.ts#L326">src/data/utilities/parsers/parseCreate.ts:326</a></li></ul></aside></div></li></ul></section></div>
+<li>Defined in <a href="https://github.com/jheagle/json-fs-query/blob/main/src/data/utilities/parsers/parseCreate.ts#L370">src/data/utilities/parsers/parseCreate.ts:370</a></li></ul></aside></div></li></ul></section></div>
 <div class="col-sidebar">
 <div class="page-menu">
 <div class="tsd-navigation settings">
