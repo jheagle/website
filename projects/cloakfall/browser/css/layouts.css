@@ -67,3 +67,63 @@ body:not(:has(main .main-menu)) .intro-demo {
   position: relative;
   z-index: 1;
 }
+
+.leave-game button {
+  box-sizing: border-box;
+  min-height: 4.4rem;
+  padding: 0.4rem 1.4rem;
+  border: 0.1rem solid #3a4770;
+  border-radius: 0.8rem;
+  background-color: #10172c;
+  color: #e8ecf8;
+  font: inherit;
+  font-size: 1.6rem;
+  cursor: pointer;
+}
+.leave-game button:hover, .leave-game button:focus-visible {
+  border-color: #ff8a3d;
+}
+
+.leave-game {
+  position: relative;
+  z-index: 20;
+  padding: 0.8rem 0.8rem 0;
+  text-align: left;
+}
+.leave-game .leave-game-yes {
+  border-color: #ff8a3d;
+  background-color: #ff8a3d;
+  color: #10172c;
+  font-weight: 700;
+}
+
+.leave-game-question {
+  position: absolute;
+  top: calc(100% + 0.8rem);
+  left: 0.8rem;
+  box-sizing: border-box;
+  width: min(36rem, 100% - 1.6rem);
+  padding: 1.6rem;
+  border: 0.1rem solid #3a4770;
+  border-radius: 1.2rem;
+  background-color: #070b16;
+  color: #e8ecf8;
+  font-size: 1.6rem;
+}
+.leave-game-question:not([hidden]) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.8rem;
+}
+.leave-game-question p {
+  flex: 1 1 100%;
+  margin: 0 0 0.4rem;
+}
+.leave-game-question button {
+  flex: 1 1 10rem;
+}
+
+body.is-setting-up main.game > .boards {
+  margin-bottom: 0;
+  padding-top: 0.8rem;
+}

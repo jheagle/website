@@ -22125,7 +22125,7 @@ var cloakfall = (() => {
         value: true
       });
       exports.releaseNotesUrl = exports.RELEASES_URL = exports.version = void 0;
-      exports.version = "3.4.0";
+      exports.version = "3.5.0";
       exports.RELEASES_URL = "https://github.com/jheagle/cloakfall/releases";
       var releaseNotesUrl = (forVersion = exports.version) => `${exports.RELEASES_URL}/tag/v${forVersion}`;
       exports.releaseNotesUrl = releaseNotesUrl;
@@ -24987,6 +24987,114 @@ var cloakfall = (() => {
     }
   });
 
+  // dist/view/leaveGame.js
+  var require_leaveGame = __commonJS({
+    "dist/view/leaveGame.js"(exports) {
+      "use strict";
+      init_process();
+      Object.defineProperty(exports, "__esModule", {
+        value: true
+      });
+      exports.installLeaveGame = exports.isSettingUp = void 0;
+      var controlPanel_1 = require_controlPanel();
+      var PANELS = ".placement, .remote-placement-panel, .remote-ordering";
+      var isSettingUp = (main) => Array.from(main.querySelectorAll(PANELS)).some((panel) => !panel.closest('[style*="display: none"]'));
+      exports.isSettingUp = isSettingUp;
+      var leaveAction = (main) => {
+        const query = new CustomEvent(controlPanel_1.GAME_ACTIONS_QUERY, {
+          detail: {
+            actions: []
+          }
+        });
+        main.dispatchEvent(query);
+        return query.detail.actions.find(({
+          id
+        }) => id === "quit" || id === "leave");
+      };
+      var installLeaveGame = (main) => {
+        const doc = main.ownerDocument;
+        const element = doc.createElement("nav");
+        element.className = "leave-game";
+        element.setAttribute("aria-label", "Leave the game");
+        element.hidden = true;
+        const createButton = (text, className, onClick) => {
+          const button = doc.createElement("button");
+          button.type = "button";
+          button.className = className;
+          button.textContent = text;
+          button.addEventListener("click", onClick);
+          return button;
+        };
+        const question = doc.createElement("div");
+        question.className = "leave-game-question";
+        question.hidden = true;
+        const setOpen = (open) => {
+          question.hidden = !open;
+          opener.setAttribute("aria-expanded", String(open));
+        };
+        const cancel = () => {
+          setOpen(false);
+          opener.focus();
+        };
+        const ask = () => {
+          const action = leaveAction(main);
+          if (!action) {
+            return;
+          }
+          const text = doc.createElement("p");
+          text.textContent = action.confirm ?? "";
+          const yes = createButton(action.confirmLabel ?? action.label, "leave-game-yes", () => {
+            setOpen(false);
+            main.dispatchEvent(new CustomEvent(controlPanel_1.GAME_ACTION_EVENT, {
+              detail: {
+                action: action.id
+              }
+            }));
+          });
+          question.replaceChildren(text, yes, createButton("Cancel", "leave-game-no", cancel));
+          setOpen(true);
+          yes.focus();
+        };
+        const opener = createButton("Main menu", "leave-game-open", () => question.hidden ? ask() : cancel());
+        opener.setAttribute("aria-expanded", "false");
+        element.append(opener, question);
+        element.addEventListener("keydown", (event) => {
+          if (event.key === "Escape" && !question.hidden) {
+            cancel();
+          }
+        });
+        main.before(element);
+        const refresh = () => {
+          const shown = (0, exports.isSettingUp)(main);
+          if (element.hidden === !shown) {
+            return;
+          }
+          element.hidden = !shown;
+          doc.body.classList.toggle("is-setting-up", shown);
+          setOpen(false);
+          if (shown) {
+            doc.documentElement.scrollTop = 0;
+          }
+        };
+        const observer = new MutationObserver(refresh);
+        observer.observe(main, {
+          subtree: true,
+          childList: true,
+          attributes: true,
+          attributeFilter: ["style"]
+        });
+        refresh();
+        return () => {
+          observer.disconnect();
+          element.remove();
+          doc.body.classList.remove("is-setting-up");
+        };
+      };
+      exports.installLeaveGame = installLeaveGame;
+      exports.default = exports.installLeaveGame;
+    }
+  });
+
   // dist/setup/gameActions.js
   var require_gameActions = __commonJS({
     "dist/setup/gameActions.js"(exports) {
@@ -25125,6 +25233,7 @@ var cloakfall = (() => {
       var theme_1 = require_theme();
       var treeloom_1 = __importDefault(require_main3());
       var playerBar_1 = __importDefault(require_playerBar());
+      var leaveGame_1 = __importDefault(require_leaveGame());
       var gameActions_1 = require_gameActions();
       var gameLayout = (doc) => {
         let header = doc.querySelector("header.game-header");
@@ -25159,6 +25268,7 @@ var cloakfall = (() => {
           main
         } = (0, exports.gameLayout)(document);
         (0, playerBar_1.default)(main);
+        (0, leaveGame_1.default)(main);
         const head = treeloom_1.default.createDomItem({
           nodeName: "head",
           attributes: {},

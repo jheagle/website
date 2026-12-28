@@ -1,47 +1,151 @@
 @charset "UTF-8";
-.main-menu-form, .multi-choice, .remote-entry, .waiting-room {
-  margin: 0 auto 3rem;
-  padding-top: 3rem;
-  max-width: 400px;
+.main-menu {
+  padding-bottom: calc(4rem + env(safe-area-inset-bottom));
 }
-.main-menu-form label, .multi-choice label, .remote-entry label, .waiting-room label {
-  color: white;
-  font-size: 1.6rem;
+
+.main-menu-form, .multi-choice, .remote-choice, .remote-host-form, .remote-code-entry, .remote-join-confirm, .waiting-room {
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 1.6rem;
+  width: min(44rem, 100% - 2rem);
+  margin: 2.4rem auto 0;
+  padding: 1.6rem;
+  border: 0.1rem solid #2a3350;
+  border-radius: 1.2rem;
+  background: rgba(7, 11, 22, 0.92);
+  color: #e8ecf8;
+  color-scheme: dark;
+  text-align: left;
 }
-.main-menu-form input, .multi-choice input, .remote-entry input, .waiting-room input {
-  margin: 1rem 2rem;
-  font-size: 1.6rem;
-  border-radius: 0.6rem;
-  border: none;
-  background-color: white;
+.main-menu-form > *, .multi-choice > *, .remote-choice > *, .remote-host-form > *, .remote-code-entry > *, .remote-join-confirm > *, .waiting-room > * {
+  grid-column: 1/-1;
 }
-.main-menu-form input:not([type=checkbox]), .multi-choice input:not([type=checkbox]), .remote-entry input:not([type=checkbox]), .waiting-room input:not([type=checkbox]) {
-  display: block;
-  margin: 1rem auto;
-  padding: 0.4rem 0.6rem;
-  width: 18rem;
+.main-menu-form > .lobby-back, .main-menu-form > .multi-back, .main-menu-form > .remote-back, .main-menu-form > .remote-sub-back, .multi-choice > .lobby-back, .multi-choice > .multi-back, .multi-choice > .remote-back, .multi-choice > .remote-sub-back, .remote-choice > .lobby-back, .remote-choice > .multi-back, .remote-choice > .remote-back, .remote-choice > .remote-sub-back, .remote-host-form > .lobby-back, .remote-host-form > .multi-back, .remote-host-form > .remote-back, .remote-host-form > .remote-sub-back, .remote-code-entry > .lobby-back, .remote-code-entry > .multi-back, .remote-code-entry > .remote-back, .remote-code-entry > .remote-sub-back, .remote-join-confirm > .lobby-back, .remote-join-confirm > .multi-back, .remote-join-confirm > .remote-back, .remote-join-confirm > .remote-sub-back, .waiting-room > .lobby-back, .waiting-room > .multi-back, .waiting-room > .remote-back, .waiting-room > .remote-sub-back {
+  grid-column: 1;
 }
-.main-menu-form input[type=submit], .main-menu-form button.remote-choice-host, .main-menu-form button.remote-choice-join, .main-menu-form button.remote-host-submit, .main-menu-form button.remote-code-submit, .main-menu-form button.remote-join-submit, .multi-choice input[type=submit], .multi-choice button.remote-choice-host, .multi-choice button.remote-choice-join, .multi-choice button.remote-host-submit, .multi-choice button.remote-code-submit, .multi-choice button.remote-join-submit, .remote-entry input[type=submit], .remote-entry button.remote-choice-host, .remote-entry button.remote-choice-join, .remote-entry button.remote-host-submit, .remote-entry button.remote-code-submit, .remote-entry button.remote-join-submit, .waiting-room input[type=submit], .waiting-room button.remote-choice-host, .waiting-room button.remote-choice-join, .waiting-room button.remote-host-submit, .waiting-room button.remote-code-submit, .waiting-room button.remote-join-submit {
-  font-weight: 700;
-  color: #333;
-  width: 12rem;
-  border: none;
-  border-bottom: 0.4rem solid #333;
-  background-color: white;
+.main-menu-form > .lobby-back + h2, .main-menu-form > .multi-back + h2, .main-menu-form > .remote-back + h2, .main-menu-form > .remote-sub-back + h2, .multi-choice > .lobby-back + h2, .multi-choice > .multi-back + h2, .multi-choice > .remote-back + h2, .multi-choice > .remote-sub-back + h2, .remote-choice > .lobby-back + h2, .remote-choice > .multi-back + h2, .remote-choice > .remote-back + h2, .remote-choice > .remote-sub-back + h2, .remote-host-form > .lobby-back + h2, .remote-host-form > .multi-back + h2, .remote-host-form > .remote-back + h2, .remote-host-form > .remote-sub-back + h2, .remote-code-entry > .lobby-back + h2, .remote-code-entry > .multi-back + h2, .remote-code-entry > .remote-back + h2, .remote-code-entry > .remote-sub-back + h2, .remote-join-confirm > .lobby-back + h2, .remote-join-confirm > .multi-back + h2, .remote-join-confirm > .remote-back + h2, .remote-join-confirm > .remote-sub-back + h2, .waiting-room > .lobby-back + h2, .waiting-room > .multi-back + h2, .waiting-room > .remote-back + h2, .waiting-room > .remote-sub-back + h2 {
+  grid-column: 2;
+}
+.main-menu-form h2, .multi-choice h2, .remote-choice h2, .remote-host-form h2, .remote-code-entry h2, .remote-join-confirm h2, .waiting-room h2 {
+  margin: 0;
+  color: #e8ecf8;
+  font-size: 2rem;
+}
+.main-menu-form .lobby-back, .main-menu-form .multi-back, .main-menu-form .remote-back, .main-menu-form .remote-sub-back, .main-menu-form .waiting-room-leave, .multi-choice .lobby-back, .multi-choice .multi-back, .multi-choice .remote-back, .multi-choice .remote-sub-back, .multi-choice .waiting-room-leave, .remote-choice .lobby-back, .remote-choice .multi-back, .remote-choice .remote-back, .remote-choice .remote-sub-back, .remote-choice .waiting-room-leave, .remote-host-form .lobby-back, .remote-host-form .multi-back, .remote-host-form .remote-back, .remote-host-form .remote-sub-back, .remote-host-form .waiting-room-leave, .remote-code-entry .lobby-back, .remote-code-entry .multi-back, .remote-code-entry .remote-back, .remote-code-entry .remote-sub-back, .remote-code-entry .waiting-room-leave, .remote-join-confirm .lobby-back, .remote-join-confirm .multi-back, .remote-join-confirm .remote-back, .remote-join-confirm .remote-sub-back, .remote-join-confirm .waiting-room-leave, .waiting-room .lobby-back, .waiting-room .multi-back, .waiting-room .remote-back, .waiting-room .remote-sub-back, .waiting-room .waiting-room-leave {
+  min-height: 4.4rem;
+  margin: 0;
+  padding: 0.4rem 1.4rem;
+  border: 0.1rem solid #3a4770;
+  border-radius: 0.8rem;
+  background: none;
+  color: #e8ecf8;
+  font: inherit;
   font-size: 1.6rem;
   cursor: pointer;
 }
-.main-menu-form input[type=submit]:hover, .main-menu-form button.remote-choice-host:hover, .main-menu-form button.remote-choice-join:hover, .main-menu-form button.remote-host-submit:hover, .main-menu-form button.remote-code-submit:hover, .main-menu-form button.remote-join-submit:hover, .multi-choice input[type=submit]:hover, .multi-choice button.remote-choice-host:hover, .multi-choice button.remote-choice-join:hover, .multi-choice button.remote-host-submit:hover, .multi-choice button.remote-code-submit:hover, .multi-choice button.remote-join-submit:hover, .remote-entry input[type=submit]:hover, .remote-entry button.remote-choice-host:hover, .remote-entry button.remote-choice-join:hover, .remote-entry button.remote-host-submit:hover, .remote-entry button.remote-code-submit:hover, .remote-entry button.remote-join-submit:hover, .waiting-room input[type=submit]:hover, .waiting-room button.remote-choice-host:hover, .waiting-room button.remote-choice-join:hover, .waiting-room button.remote-host-submit:hover, .waiting-room button.remote-code-submit:hover, .waiting-room button.remote-join-submit:hover {
-  color: green;
-  border-bottom: 0.4rem solid green;
+.main-menu-form .lobby-back:hover, .main-menu-form .lobby-back:focus-visible, .main-menu-form .multi-back:hover, .main-menu-form .multi-back:focus-visible, .main-menu-form .remote-back:hover, .main-menu-form .remote-back:focus-visible, .main-menu-form .remote-sub-back:hover, .main-menu-form .remote-sub-back:focus-visible, .main-menu-form .waiting-room-leave:hover, .main-menu-form .waiting-room-leave:focus-visible, .multi-choice .lobby-back:hover, .multi-choice .lobby-back:focus-visible, .multi-choice .multi-back:hover, .multi-choice .multi-back:focus-visible, .multi-choice .remote-back:hover, .multi-choice .remote-back:focus-visible, .multi-choice .remote-sub-back:hover, .multi-choice .remote-sub-back:focus-visible, .multi-choice .waiting-room-leave:hover, .multi-choice .waiting-room-leave:focus-visible, .remote-choice .lobby-back:hover, .remote-choice .lobby-back:focus-visible, .remote-choice .multi-back:hover, .remote-choice .multi-back:focus-visible, .remote-choice .remote-back:hover, .remote-choice .remote-back:focus-visible, .remote-choice .remote-sub-back:hover, .remote-choice .remote-sub-back:focus-visible, .remote-choice .waiting-room-leave:hover, .remote-choice .waiting-room-leave:focus-visible, .remote-host-form .lobby-back:hover, .remote-host-form .lobby-back:focus-visible, .remote-host-form .multi-back:hover, .remote-host-form .multi-back:focus-visible, .remote-host-form .remote-back:hover, .remote-host-form .remote-back:focus-visible, .remote-host-form .remote-sub-back:hover, .remote-host-form .remote-sub-back:focus-visible, .remote-host-form .waiting-room-leave:hover, .remote-host-form .waiting-room-leave:focus-visible, .remote-code-entry .lobby-back:hover, .remote-code-entry .lobby-back:focus-visible, .remote-code-entry .multi-back:hover, .remote-code-entry .multi-back:focus-visible, .remote-code-entry .remote-back:hover, .remote-code-entry .remote-back:focus-visible, .remote-code-entry .remote-sub-back:hover, .remote-code-entry .remote-sub-back:focus-visible, .remote-code-entry .waiting-room-leave:hover, .remote-code-entry .waiting-room-leave:focus-visible, .remote-join-confirm .lobby-back:hover, .remote-join-confirm .lobby-back:focus-visible, .remote-join-confirm .multi-back:hover, .remote-join-confirm .multi-back:focus-visible, .remote-join-confirm .remote-back:hover, .remote-join-confirm .remote-back:focus-visible, .remote-join-confirm .remote-sub-back:hover, .remote-join-confirm .remote-sub-back:focus-visible, .remote-join-confirm .waiting-room-leave:hover, .remote-join-confirm .waiting-room-leave:focus-visible, .waiting-room .lobby-back:hover, .waiting-room .lobby-back:focus-visible, .waiting-room .multi-back:hover, .waiting-room .multi-back:focus-visible, .waiting-room .remote-back:hover, .waiting-room .remote-back:focus-visible, .waiting-room .remote-sub-back:hover, .waiting-room .remote-sub-back:focus-visible, .waiting-room .waiting-room-leave:hover, .waiting-room .waiting-room-leave:focus-visible {
+  border-color: #ff8a3d;
 }
-.main-menu-form .form-group, .main-menu-form .human-group, .main-menu-form .first-group, .multi-choice .form-group, .multi-choice .human-group, .multi-choice .first-group, .remote-entry .form-group, .remote-entry .human-group, .remote-entry .first-group, .waiting-room .form-group, .waiting-room .human-group, .waiting-room .first-group {
-  width: 50%;
-  display: inline-block;
-  margin: 1rem auto;
+.main-menu-form input[type=submit], .main-menu-form .remote-host-submit, .main-menu-form .remote-code-submit, .main-menu-form .remote-join-submit, .main-menu-form .waiting-room-start, .multi-choice input[type=submit], .multi-choice .remote-host-submit, .multi-choice .remote-code-submit, .multi-choice .remote-join-submit, .multi-choice .waiting-room-start, .remote-choice input[type=submit], .remote-choice .remote-host-submit, .remote-choice .remote-code-submit, .remote-choice .remote-join-submit, .remote-choice .waiting-room-start, .remote-host-form input[type=submit], .remote-host-form .remote-host-submit, .remote-host-form .remote-code-submit, .remote-host-form .remote-join-submit, .remote-host-form .waiting-room-start, .remote-code-entry input[type=submit], .remote-code-entry .remote-host-submit, .remote-code-entry .remote-code-submit, .remote-code-entry .remote-join-submit, .remote-code-entry .waiting-room-start, .remote-join-confirm input[type=submit], .remote-join-confirm .remote-host-submit, .remote-join-confirm .remote-code-submit, .remote-join-confirm .remote-join-submit, .remote-join-confirm .waiting-room-start, .waiting-room input[type=submit], .waiting-room .remote-host-submit, .waiting-room .remote-code-submit, .waiting-room .remote-join-submit, .waiting-room .waiting-room-start {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 5.2rem;
+  margin: 0;
+  padding: 0.8rem 1.6rem;
+  border: 0.1rem solid #ff8a3d;
+  border-radius: 0.8rem;
+  background-color: #ff8a3d;
+  color: #10172c;
+  font: inherit;
+  font-size: 1.8rem;
+  font-weight: 700;
+  cursor: pointer;
 }
-.main-menu-form .form-group label, .main-menu-form .human-group label, .main-menu-form .first-group label, .multi-choice .form-group label, .multi-choice .human-group label, .multi-choice .first-group label, .remote-entry .form-group label, .remote-entry .human-group label, .remote-entry .first-group label, .waiting-room .form-group label, .waiting-room .human-group label, .waiting-room .first-group label {
-  display: block;
+.main-menu-form input[type=submit]:hover, .main-menu-form input[type=submit]:focus-visible, .main-menu-form .remote-host-submit:hover, .main-menu-form .remote-host-submit:focus-visible, .main-menu-form .remote-code-submit:hover, .main-menu-form .remote-code-submit:focus-visible, .main-menu-form .remote-join-submit:hover, .main-menu-form .remote-join-submit:focus-visible, .main-menu-form .waiting-room-start:hover, .main-menu-form .waiting-room-start:focus-visible, .multi-choice input[type=submit]:hover, .multi-choice input[type=submit]:focus-visible, .multi-choice .remote-host-submit:hover, .multi-choice .remote-host-submit:focus-visible, .multi-choice .remote-code-submit:hover, .multi-choice .remote-code-submit:focus-visible, .multi-choice .remote-join-submit:hover, .multi-choice .remote-join-submit:focus-visible, .multi-choice .waiting-room-start:hover, .multi-choice .waiting-room-start:focus-visible, .remote-choice input[type=submit]:hover, .remote-choice input[type=submit]:focus-visible, .remote-choice .remote-host-submit:hover, .remote-choice .remote-host-submit:focus-visible, .remote-choice .remote-code-submit:hover, .remote-choice .remote-code-submit:focus-visible, .remote-choice .remote-join-submit:hover, .remote-choice .remote-join-submit:focus-visible, .remote-choice .waiting-room-start:hover, .remote-choice .waiting-room-start:focus-visible, .remote-host-form input[type=submit]:hover, .remote-host-form input[type=submit]:focus-visible, .remote-host-form .remote-host-submit:hover, .remote-host-form .remote-host-submit:focus-visible, .remote-host-form .remote-code-submit:hover, .remote-host-form .remote-code-submit:focus-visible, .remote-host-form .remote-join-submit:hover, .remote-host-form .remote-join-submit:focus-visible, .remote-host-form .waiting-room-start:hover, .remote-host-form .waiting-room-start:focus-visible, .remote-code-entry input[type=submit]:hover, .remote-code-entry input[type=submit]:focus-visible, .remote-code-entry .remote-host-submit:hover, .remote-code-entry .remote-host-submit:focus-visible, .remote-code-entry .remote-code-submit:hover, .remote-code-entry .remote-code-submit:focus-visible, .remote-code-entry .remote-join-submit:hover, .remote-code-entry .remote-join-submit:focus-visible, .remote-code-entry .waiting-room-start:hover, .remote-code-entry .waiting-room-start:focus-visible, .remote-join-confirm input[type=submit]:hover, .remote-join-confirm input[type=submit]:focus-visible, .remote-join-confirm .remote-host-submit:hover, .remote-join-confirm .remote-host-submit:focus-visible, .remote-join-confirm .remote-code-submit:hover, .remote-join-confirm .remote-code-submit:focus-visible, .remote-join-confirm .remote-join-submit:hover, .remote-join-confirm .remote-join-submit:focus-visible, .remote-join-confirm .waiting-room-start:hover, .remote-join-confirm .waiting-room-start:focus-visible, .waiting-room input[type=submit]:hover, .waiting-room input[type=submit]:focus-visible, .waiting-room .remote-host-submit:hover, .waiting-room .remote-host-submit:focus-visible, .waiting-room .remote-code-submit:hover, .waiting-room .remote-code-submit:focus-visible, .waiting-room .remote-join-submit:hover, .waiting-room .remote-join-submit:focus-visible, .waiting-room .waiting-room-start:hover, .waiting-room .waiting-room-start:focus-visible {
+  background-color: #ffa466;
+  box-shadow: 0 0 1.2rem rgba(255, 138, 61, 0.35);
+}
+
+.main-menu-form label, .remote-entry label, .waiting-room label {
+  color: #e8ecf8;
+  font-size: 1.6rem;
+}
+.main-menu-form .form-group, .main-menu-form .human-group, .main-menu-form .first-group, .remote-entry .form-group, .remote-entry .human-group, .remote-entry .first-group, .waiting-room .form-group, .waiting-room .human-group, .waiting-room .first-group {
+  display: grid;
+  gap: 0.6rem;
+}
+.main-menu-form .form-group:has([type=number], [type=checkbox]), .main-menu-form .human-group:has([type=number], [type=checkbox]), .main-menu-form .first-group:has([type=number], [type=checkbox]), .remote-entry .form-group:has([type=number], [type=checkbox]), .remote-entry .human-group:has([type=number], [type=checkbox]), .remote-entry .first-group:has([type=number], [type=checkbox]), .waiting-room .form-group:has([type=number], [type=checkbox]), .waiting-room .human-group:has([type=number], [type=checkbox]), .waiting-room .first-group:has([type=number], [type=checkbox]) {
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 1.6rem;
+}
+.main-menu-form input:not([type=checkbox], [type=submit]), .main-menu-form select, .remote-entry input:not([type=checkbox], [type=submit]), .remote-entry select, .waiting-room input:not([type=checkbox], [type=submit]), .waiting-room select {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 4.8rem;
+  margin: 0;
+  padding: 0.6rem 1.2rem;
+  border: 0.1rem solid #3a4770;
+  border-radius: 0.8rem;
+  background-color: #10172c;
+  color: #e8ecf8;
+  font: inherit;
+  font-size: 1.7rem;
+}
+.main-menu-form input:not([type=checkbox], [type=submit]):hover, .main-menu-form input:not([type=checkbox], [type=submit]):focus-visible, .main-menu-form select:hover, .main-menu-form select:focus-visible, .remote-entry input:not([type=checkbox], [type=submit]):hover, .remote-entry input:not([type=checkbox], [type=submit]):focus-visible, .remote-entry select:hover, .remote-entry select:focus-visible, .waiting-room input:not([type=checkbox], [type=submit]):hover, .waiting-room input:not([type=checkbox], [type=submit]):focus-visible, .waiting-room select:hover, .waiting-room select:focus-visible {
+  border-color: #ff8a3d;
+}
+.main-menu-form input[type=number], .remote-entry input[type=number], .waiting-room input[type=number] {
+  width: 8rem;
+  text-align: center;
+}
+.main-menu-form select, .remote-entry select, .waiting-room select {
+  padding-right: 4rem;
+  appearance: none;
+  background-image: linear-gradient(45deg, transparent 50%, #e8ecf8 50%), linear-gradient(-45deg, transparent 50%, #e8ecf8 50%);
+  background-position: right 2rem center, right 1.4rem center;
+  background-size: 0.6rem 0.6rem;
+  background-repeat: no-repeat;
+  text-overflow: ellipsis;
+}
+.main-menu-form input[type=checkbox], .remote-entry input[type=checkbox], .waiting-room input[type=checkbox] {
+  box-sizing: border-box;
+  display: grid;
+  place-content: center;
+  width: 2.8rem;
+  height: 2.8rem;
+  margin: 1rem 0;
+  appearance: none;
+  border: 0.2rem solid #3a4770;
+  border-radius: 0.6rem;
+  background-color: #10172c;
+  cursor: pointer;
+}
+.main-menu-form input[type=checkbox]:hover, .main-menu-form input[type=checkbox]:focus-visible, .remote-entry input[type=checkbox]:hover, .remote-entry input[type=checkbox]:focus-visible, .waiting-room input[type=checkbox]:hover, .waiting-room input[type=checkbox]:focus-visible {
+  border-color: #ff8a3d;
+}
+.main-menu-form input[type=checkbox]:checked, .remote-entry input[type=checkbox]:checked, .waiting-room input[type=checkbox]:checked {
+  border-color: #ff8a3d;
+  background-color: #ff8a3d;
+}
+.main-menu-form input[type=checkbox]:checked::before, .remote-entry input[type=checkbox]:checked::before, .waiting-room input[type=checkbox]:checked::before {
+  content: "";
+  width: 0.6rem;
+  height: 1.3rem;
+  margin-top: -0.3rem;
+  border: solid #10172c;
+  border-width: 0 0.3rem 0.3rem 0;
+  transform: rotate(45deg);
+}
+
+.waiting-room-host-controls {
+  display: grid;
+  gap: 1.6rem;
+}
+.waiting-room-host-controls .waiting-room-start {
+  margin-top: 0.8rem;
 }
 
 .final-scores input {
@@ -139,7 +243,7 @@
   padding: 3rem 2rem 0;
 }
 
-.presets button:not(.preset-robots), .multi-choice .preset-multi, .multi-choice .preset-remote {
+.presets button:not(.preset-robots), .multi-choice .preset-multi, .multi-choice .preset-remote, .remote-choice-host, .remote-choice-join {
   font-size: 1.8rem;
   font-weight: 700;
   min-height: 9rem;
@@ -150,7 +254,7 @@
   color: #e8ecf8;
   cursor: pointer;
 }
-.presets button:not(.preset-robots):hover, .presets button:not(.preset-robots):focus-visible, .multi-choice .preset-multi:hover, .multi-choice .preset-multi:focus-visible, .multi-choice .preset-remote:hover, .multi-choice .preset-remote:focus-visible {
+.presets button:not(.preset-robots):hover, .presets button:not(.preset-robots):focus-visible, .multi-choice .preset-multi:hover, .multi-choice .preset-multi:focus-visible, .multi-choice .preset-remote:hover, .multi-choice .preset-remote:focus-visible, .remote-choice-host:hover, .remote-choice-host:focus-visible, .remote-choice-join:hover, .remote-choice-join:focus-visible {
   border-color: #ff8a3d;
   box-shadow: 0 0 1.2rem rgba(255, 138, 61, 0.35);
 }
@@ -171,48 +275,15 @@
   color: #ff8a3d;
 }
 
-.multi-choice {
-  box-sizing: border-box;
-  padding: 3rem 2rem 0;
-}
-.multi-choice .preset-multi, .multi-choice .preset-remote {
-  display: block;
-  width: 100%;
-  margin: 2rem 0 0;
-}
-
-.main-menu-form h2, .multi-choice h2, .remote-entry h2, .waiting-room h2 {
-  color: white;
-  text-align: center;
-}
-.main-menu-form .lobby-back, .main-menu-form .multi-back, .main-menu-form .remote-back, .main-menu-form .remote-sub-back, .main-menu-form .waiting-room-leave, .multi-choice .lobby-back, .multi-choice .multi-back, .multi-choice .remote-back, .multi-choice .remote-sub-back, .multi-choice .waiting-room-leave, .remote-entry .lobby-back, .remote-entry .multi-back, .remote-entry .remote-back, .remote-entry .remote-sub-back, .remote-entry .waiting-room-leave, .waiting-room .lobby-back, .waiting-room .multi-back, .waiting-room .remote-back, .waiting-room .remote-sub-back, .waiting-room .waiting-room-leave {
-  float: left;
-  font-size: 1.4rem;
-  margin: 0 0 1rem;
-  padding: 0.4rem 1.2rem;
-  border: none;
-  border-radius: 0.4rem;
-  background-color: white;
-  color: #333;
-  cursor: pointer;
-}
-.main-menu-form .lobby-back:hover, .main-menu-form .multi-back:hover, .main-menu-form .remote-back:hover, .main-menu-form .remote-sub-back:hover, .main-menu-form .waiting-room-leave:hover, .multi-choice .lobby-back:hover, .multi-choice .multi-back:hover, .multi-choice .remote-back:hover, .multi-choice .remote-sub-back:hover, .multi-choice .waiting-room-leave:hover, .remote-entry .lobby-back:hover, .remote-entry .multi-back:hover, .remote-entry .remote-back:hover, .remote-entry .remote-sub-back:hover, .remote-entry .waiting-room-leave:hover, .waiting-room .lobby-back:hover, .waiting-room .multi-back:hover, .waiting-room .remote-back:hover, .waiting-room .remote-sub-back:hover, .waiting-room .waiting-room-leave:hover {
-  color: green;
-}
-
-.waiting-room {
-  text-align: center;
-}
 .waiting-room .waiting-room-name, .waiting-room .waiting-room-code {
   color: white;
   font-size: 1.8rem;
   font-weight: 700;
-  clear: both;
 }
 .waiting-room .waiting-room-players {
   list-style: none;
   padding: 0;
-  margin: 1.5rem 0;
+  margin: 0;
 }
 .waiting-room .waiting-room-players li {
   color: white;
@@ -222,7 +293,7 @@
 .waiting-room .waiting-room-settings {
   list-style: none;
   padding: 0;
-  margin: 1.5rem 0;
+  margin: 0;
 }
 .waiting-room .waiting-room-settings li {
   color: #cfd6e4;
@@ -232,7 +303,9 @@
 .waiting-room .waiting-room-status {
   color: #f4a742;
   font-size: 1.4rem;
-  min-height: 1.4rem;
+}
+.waiting-room .waiting-room-status:empty {
+  display: none;
 }
 .waiting-room .waiting-room-status a {
   color: inherit;
@@ -242,8 +315,9 @@
 .remote-entry .remote-choice-status, .remote-entry .remote-host-status, .remote-entry .remote-code-status, .remote-entry .remote-join-status {
   color: #f4a742;
   font-size: 1.4rem;
-  text-align: center;
-  min-height: 1.4rem;
+}
+.remote-entry .remote-choice-status:empty, .remote-entry .remote-host-status:empty, .remote-entry .remote-code-status:empty, .remote-entry .remote-join-status:empty {
+  display: none;
 }
 .remote-entry .remote-choice-status a, .remote-entry .remote-host-status a, .remote-entry .remote-code-status a, .remote-entry .remote-join-status a {
   color: inherit;
@@ -252,7 +326,7 @@
 .remote-entry .remote-join-message {
   color: white;
   font-size: 1.6rem;
-  text-align: center;
+  margin: 0;
 }
 
 body.has-player-bar {
@@ -690,75 +764,21 @@ body.has-turn-banner main.game > .boards {
   }
 }
 @media (max-width: 759px), (max-height: 500px) {
-  .main-menu-form input:not([type=checkbox]), .main-menu-form select, .main-menu-form button, .multi-choice input:not([type=checkbox]), .multi-choice select, .multi-choice button, .remote-entry input:not([type=checkbox]), .remote-entry select, .remote-entry button, .waiting-room input:not([type=checkbox]), .waiting-room select, .waiting-room button, .final-scores input:not([type=checkbox]), .final-scores select, .final-scores button {
+  .final-scores input {
     min-height: 4.8rem;
     font-size: 1.8rem;
-  }
-  .main-menu-form input:not([type=checkbox]):not([type=submit]), .multi-choice input:not([type=checkbox]):not([type=submit]), .remote-entry input:not([type=checkbox]):not([type=submit]), .waiting-room input:not([type=checkbox]):not([type=submit]), .final-scores input:not([type=checkbox]):not([type=submit]) {
     width: min(24rem, 90%);
     padding: 0.6rem 1rem;
     box-sizing: border-box;
   }
-  .main-menu-form select, .multi-choice select, .remote-entry select, .waiting-room select, .final-scores select {
-    padding: 0.6rem 1rem;
-    border-radius: 0.6rem;
+  body:has(.presets[style*=none]) .game-header h1 {
+    margin-top: 2rem !important;
   }
-  .main-menu-form input[type=checkbox], .multi-choice input[type=checkbox], .remote-entry input[type=checkbox], .waiting-room input[type=checkbox], .final-scores input[type=checkbox] {
-    width: 2.4rem;
-    height: 2.4rem;
-  }
-  .main-menu-form input[type=submit], .main-menu-form button.remote-choice-host, .main-menu-form button.remote-choice-join, .main-menu-form button.remote-host-submit, .main-menu-form button.remote-code-submit, .main-menu-form button.remote-join-submit, .multi-choice input[type=submit], .multi-choice button.remote-choice-host, .multi-choice button.remote-choice-join, .multi-choice button.remote-host-submit, .multi-choice button.remote-code-submit, .multi-choice button.remote-join-submit, .remote-entry input[type=submit], .remote-entry button.remote-choice-host, .remote-entry button.remote-choice-join, .remote-entry button.remote-host-submit, .remote-entry button.remote-code-submit, .remote-entry button.remote-join-submit, .waiting-room input[type=submit], .waiting-room button.remote-choice-host, .waiting-room button.remote-choice-join, .waiting-room button.remote-host-submit, .waiting-room button.remote-code-submit, .waiting-room button.remote-join-submit, .final-scores input[type=submit], .final-scores button.remote-choice-host, .final-scores button.remote-choice-join, .final-scores button.remote-host-submit, .final-scores button.remote-code-submit, .final-scores button.remote-join-submit {
-    width: min(28rem, 90%);
-  }
-  .main-menu-form .lobby-back, .main-menu-form .multi-back, .main-menu-form .remote-back, .main-menu-form .remote-sub-back, .main-menu-form .waiting-room-leave, .multi-choice .lobby-back, .multi-choice .multi-back, .multi-choice .remote-back, .multi-choice .remote-sub-back, .multi-choice .waiting-room-leave, .remote-entry .lobby-back, .remote-entry .multi-back, .remote-entry .remote-back, .remote-entry .remote-sub-back, .remote-entry .waiting-room-leave, .waiting-room .lobby-back, .waiting-room .multi-back, .waiting-room .remote-back, .waiting-room .remote-sub-back, .waiting-room .waiting-room-leave, .final-scores .lobby-back, .final-scores .multi-back, .final-scores .remote-back, .final-scores .remote-sub-back, .final-scores .waiting-room-leave {
-    float: none;
-    display: block;
-    min-height: 4.4rem;
-    padding: 0.8rem 1.8rem;
-    font-size: 1.6rem;
-  }
-  .main-menu-form .form-group:has(select), .main-menu-form .form-group:has([type=checkbox]), .multi-choice .form-group:has(select), .multi-choice .form-group:has([type=checkbox]), .remote-entry .form-group:has(select), .remote-entry .form-group:has([type=checkbox]), .waiting-room .form-group:has(select), .waiting-room .form-group:has([type=checkbox]), .final-scores .form-group:has(select), .final-scores .form-group:has([type=checkbox]) {
-    width: 100%;
-  }
-  .main-menu-form select, .multi-choice select, .remote-entry select, .waiting-room select, .final-scores select {
-    width: min(38rem, 92%);
+  .main-menu:has(.presets[style*=none]) .tagline, .main-menu:has(.presets[style*=none]) .about {
+    display: none;
   }
   body.own-board-open .turn-banner {
     visibility: hidden;
-  }
-  .placement, .remote-ordering, .remote-placement-panel {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 0.8rem;
-    padding: 1.2rem;
-  }
-  .placement p, .placement .name-field, .remote-ordering p, .remote-ordering .name-field, .remote-placement-panel p, .remote-placement-panel .name-field {
-    flex: 1 1 100%;
-  }
-  .placement .name-field, .remote-ordering .name-field, .remote-placement-panel .name-field {
-    margin: 0;
-  }
-  .placement .name-field .name-row .name-dice, .placement .name-field .name-row .name-clear, .remote-ordering .name-field .name-row .name-dice, .remote-ordering .name-field .name-row .name-clear, .remote-placement-panel .name-field .name-row .name-dice, .remote-placement-panel .name-field .name-row .name-clear {
-    flex: none;
-    width: 4.8rem;
-    height: 4.8rem;
-    min-height: 0;
-  }
-  .placement p, .remote-ordering p, .remote-placement-panel p {
-    margin: 0;
-  }
-  .placement .placement-name, .remote-ordering .placement-name, .remote-placement-panel .placement-name {
-    max-width: none;
-    margin: 0;
-    min-height: 4.8rem;
-  }
-  .placement button, .remote-ordering button, .remote-placement-panel button {
-    flex: 1 1 14rem;
-    min-width: 0;
-    min-height: 5.2rem;
-    margin: 0;
-    font-size: 2rem;
   }
 }
 @media (max-width: 759px) and (min-height: 501px) {
@@ -878,17 +898,11 @@ body.has-turn-banner main.game > .boards {
   margin-top: 1.4rem;
 }
 
-.main-menu .content .name-field {
-  display: block;
-  width: min(32rem, 92%);
-  margin: 1rem auto;
-}
-
 .name-field .name-row {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 0.3rem;
+  gap: 0.6rem;
 }
 .name-field .name-row input {
   flex: 1 1 auto;
@@ -896,10 +910,17 @@ body.has-turn-banner main.game > .boards {
 }
 .name-field .name-row .name-dice, .name-field .name-row .name-clear {
   flex: none;
-  width: 2.6rem;
-  height: 2.6rem;
+  width: 4.8rem;
+  height: 4.8rem;
   padding: 0;
-  font-size: 1.4rem;
+  border: 0.1rem solid #3a4770;
+  border-radius: 0.8rem;
+  background-color: #10172c;
+  color: #e8ecf8;
+  font-size: 1.8rem;
   line-height: 1;
   cursor: pointer;
+}
+.name-field .name-row .name-dice:hover, .name-field .name-row .name-dice:focus-visible, .name-field .name-row .name-clear:hover, .name-field .name-row .name-clear:focus-visible {
+  border-color: #ff8a3d;
 }
